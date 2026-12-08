@@ -10774,12 +10774,26 @@
     "lat": 40.72546,
     "lng": -74.00326
    },
-   "fotos": null,
+   "fotos": {
+    "hero": "f87_hero",
+    "alt": "La fachada de Piccola Cucina en Spring St",
+    "gal": [
+     [
+      "f87_g1",
+      "El comedor con la cocina al fondo"
+     ],
+     [
+      "f87_g2",
+      "Otro de los comedores"
+     ]
+    ]
+   },
    "fuentes": [
     "piccolacucinagroup.com (direcciones, teléfonos)",
     "OpenTable (horario, grupos, platos)",
     "Tripadvisor (valoraciones)",
-    "amNY (historia, carta)"
+    "amNY (historia, carta)",
+    "Fotos aportadas por Carlo"
    ]
   },
   {
