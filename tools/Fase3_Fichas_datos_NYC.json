@@ -10890,10 +10890,24 @@
     "lat": 40.76362,
     "lng": -73.96925
    },
-   "fotos": null,
+   "fotos": {
+    "hero": "f88_hero",
+    "alt": "La entrada de Piccola Cucina Uptown en la calle 60",
+    "gal": [
+     [
+      "f88_g1",
+      "El comedor"
+     ],
+     [
+      "f88_g2",
+      "La terraza"
+     ]
+    ]
+   },
    "fuentes": [
     "piccolacucinagroup.com (concepto, horario, menú de mediodía)",
-    "OpenTable (precios, grupos, valoraciones)"
+    "OpenTable (precios, grupos, valoraciones)",
+    "Fotos aportadas por Carlo"
    ]
   }
  ]
