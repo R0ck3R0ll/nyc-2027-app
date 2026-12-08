@@ -86,7 +86,9 @@
   "83": "The Mills at Jersey Gardens",
   "84": "Empire Outlets",
   "85": "Century 21 NYC",
-  "86": "Nordstrom Rack"
+  "86": "Nordstrom Rack",
+  "87": "Piccola Cucina Osteria",
+  "88": "Piccola Cucina Uptown"
  },
  "fichas": [
   {
@@ -2066,7 +2068,8 @@
    },
    "combina": [
     23,
-    45
+    45,
+    88
    ],
    "excluye": [],
    "excluye_nota": "",
@@ -2936,7 +2939,8 @@
     20,
     68,
     27,
-    82
+    82,
+    88
    ],
    "excluye": [],
    "excluye_nota": "",
@@ -3052,7 +3056,8 @@
    "combina": [
     23,
     27,
-    57
+    57,
+    88
    ],
    "excluye": [],
    "excluye_nota": "",
@@ -3391,7 +3396,8 @@
     57,
     24,
     23,
-    82
+    82,
+    88
    ],
    "excluye": [],
    "excluye_nota": "",
@@ -6482,7 +6488,8 @@
    "combina": [
     50,
     66,
-    49
+    49,
+    87
    ],
    "excluye": [],
    "excluye_nota": "",
@@ -10660,6 +10667,233 @@
    "fuentes": [
     "stores.nordstromrack.com (horarios, direcciones, teléfonos)",
     "Chain Store Age (tienda de la 6th Ave)"
+   ]
+  },
+  {
+   "num": 87,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "SoHo",
+   "nombre": "Piccola Cucina Osteria",
+   "subtitulo": "Osteria siciliana pequeña y animada, de las mejor valoradas de Nueva York, con el tiramisú montado en la mesa",
+   "tags": [
+    "1 h 30'",
+    "~$45 pp",
+    "Metro 25'"
+   ],
+   "que_es": [
+    "El local con el que el chef catanés <b>Philip Guardione</b> lanzó su grupo en SoHo: cocina casera siciliana, mesas apretadas y ambiente de trattoria de barrio. Tiene una carta de vinos sicilianos con unas 150 etiquetas del Etna.",
+    "Platos estrella: <b>tagliatelle verdes con ragú de jabalí</b>, ñoquis, arancino catanese y pane cunzato. De postre, el <b>tiramisú que montan en la mesa</b>. En Tripadvisor figura entre los primeros puestos de la ciudad."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Todos los días 11:30–23:00",
+     "el 1 de enero, a confirmar"
+    ],
+    [
+     "Dirección",
+     "196 Spring St, entre Sullivan St y Thompson St",
+     ""
+    ],
+    [
+     "Desde el hotel",
+     "Metro C/E desde 50 St hasta Spring St y 5 min a pie",
+     "~25 min"
+    ],
+    [
+     "Qué pedir",
+     "Tagliatelle verdi al ragú de jabalí · arancino · tiramisú en mesa",
+     ""
+    ],
+    [
+     "Precio",
+     "~$45 por persona",
+     "→ ~$315 los 7; a confirmar"
+    ],
+    [
+     "Vestimenta",
+     "Informal arreglada",
+     ""
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+16464787488\">+1 646 478 7488</a>",
+     "<a href=\"mailto:info@piccolacucinagroup.com\">info@piccolacucinagroup.com</a>"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Grupo de 7:</b> la reserva online solo admite menos de 6 personas; para los 7 hay que escribir a info@piccolacucinagroup.com.",
+    "<b>Local pequeño y ruidoso:</b> mesas muy juntas; reservar con antelación."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Reserva imprescindible · grupos de 6 o más, por email",
+    "enlaces": [
+     [
+      "Reservar en OpenTable (hasta 5)",
+      "https://www.opentable.com/r/piccola-cucina-osteria-spring-st-new-york"
+     ],
+     [
+      "Reservas del grupo Piccola Cucina",
+      "https://www.piccolacucinagroup.com/en/book-a-table/"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "Tripadvisor",
+    "nota": 4.7,
+    "num": 3576,
+    "pos": [
+     "Comida siciliana casera y auténtica, con producto fresco",
+     "Servicio cálido y atento",
+     "Ambiente acogedor",
+     "Tiramisú preparado en la mesa"
+    ],
+    "neg": [
+     "Local pequeño y ruidoso, cuesta hablar",
+     "Mesas muy juntas",
+     "Algún plato irregular (pasta salada)",
+     "Hay que reservar; esperas sin reserva"
+    ]
+   },
+   "combina": [
+    48,
+    49,
+    50
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Piccola Cucina Osteria",
+    "direccion": "196 Spring St, New York, NY 10012",
+    "lat": 40.72546,
+    "lng": -74.00326
+   },
+   "fotos": null,
+   "fuentes": [
+    "piccolacucinagroup.com (direcciones, teléfonos)",
+    "OpenTable (horario, grupos, platos)",
+    "Tripadvisor (valoraciones)",
+    "amNY (historia, carta)"
+   ]
+  },
+  {
+   "num": 88,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Upper East Side",
+   "nombre": "Piccola Cucina Uptown",
+   "subtitulo": "La Piccola Cucina más elegante, en dos plantas junto a Central Park y Bloomingdale's",
+   "tags": [
+    "1 h 30'",
+    "~$45 pp",
+    "Metro 20'"
+   ],
+   "que_es": [
+    "Local del grupo siciliano de <b>Philip Guardione</b> abierto en 2020 en la calle 60, a dos manzanas de Central Park. Ambiente <i>casual elegante</i>: barra, cocina abierta con parrilla, <b>segunda planta con balcón</b> y terraza.",
+    "Cocina italiana con base siciliana: maccheroni alla Norma, fusilloni con gambas y burrata, vitello tonnato, branzino a la parrilla y el tiramisú de la casa. Es la Piccola Cucina mejor valorada en OpenTable."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Todos los días 11:30–23:00",
+     "el 1 de enero, a confirmar"
+    ],
+    [
+     "Dirección",
+     "106 E 60th St, entre Park Ave y Lexington Ave",
+     ""
+    ],
+    [
+     "Desde el hotel",
+     "Metro N/R/W desde 49 St hasta Lexington Av/59 St y 3 min a pie",
+     "~20 min"
+    ],
+    [
+     "Qué pedir",
+     "Fusilloni con gambas y burrata ($25) · maccheroni alla Norma ($21) · branzino ($38) · tiramisú",
+     ""
+    ],
+    [
+     "Precio",
+     "~$45 por persona",
+     "→ ~$315 los 7; a confirmar"
+    ],
+    [
+     "Menú de mediodía",
+     "Lun–vie 11:30–16:00, $19,95",
+     "según su web"
+    ],
+    [
+     "Vestimenta",
+     "Informal arreglada",
+     ""
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+16467073997\">+1 646 707 3997</a>",
+     ""
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Se llena y hay ruido</b> en hora punta: reservar con antelación."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Reserva recomendada · OpenTable admite grupos de 7",
+    "enlaces": [
+     [
+      "Reservar en OpenTable",
+      "https://www.opentable.com/r/piccola-cucina-uptown-new-york"
+     ],
+     [
+      "Reservas del grupo Piccola Cucina",
+      "https://www.piccolacucinagroup.com/en/book-a-table/"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "OpenTable",
+    "nota": 4.8,
+    "num": 2883,
+    "pos": [
+     "Comida muy buena",
+     "Servicio excelente y cercano",
+     "Ambiente cálido y acogedor",
+     "Tiramisú"
+    ],
+    "neg": [
+     "Ruidoso cuando está lleno",
+     "Alguna pasta con demasiada salsa o poco sabor"
+    ]
+   },
+   "combina": [
+    23,
+    24,
+    27,
+    16
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Piccola Cucina Uptown",
+    "direccion": "106 E 60th St, New York, NY 10022",
+    "lat": 40.76362,
+    "lng": -73.96925
+   },
+   "fotos": null,
+   "fuentes": [
+    "piccolacucinagroup.com (concepto, horario, menú de mediodía)",
+    "OpenTable (precios, grupos, valoraciones)"
    ]
   }
  ]
