@@ -164,7 +164,7 @@
     },
     isAdmin: function () { var r = STORE.role(); return r === 'org' || r === 'admin'; },
     putShared: function (items) {
-      S.shared = { items: items, at: Date.now(), by: S.me ? S.me.name : '' };
+      S.shared = { items: items, seeded: true, at: Date.now(), by: S.me ? S.me.name : '' };
       emit();
       var be = backend(); if (be) be.putShared(S.shared);
     },

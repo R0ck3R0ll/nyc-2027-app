@@ -840,17 +840,54 @@
   }
 
   /* ---------- checklist (común de Carlo y María, o personal) ---------- */
+  // Checklist pre-viaje validada por Carlo (10/12/2026). Se carga la primera vez; después manda lo guardado.
+  var CK_CATS = [
+    ['doc', 'Documentación'], ['seg', 'Seguro'], ['vue', 'Vuelos y hotel'], ['res', 'Reservas'],
+    ['mov', 'Móvil y app'], ['equ', 'Equipaje y salud'], ['otr', 'Otros']
+  ];
+  var CK_DEFAULT = [
+    ['doc', 'ESTA ×3', true], ['doc', 'Pasaportes', false], ['doc', 'Copias sin conexión', false],
+    ['seg', 'Confirmado para los 3 (1–8 ene)', false], ['seg', 'Certificado y teléfono de asistencia en la app', false],
+    ['vue', 'Bono y localizadores en la app', false], ['vue', 'Check-in online', false],
+    ['mov', 'SIM virtual', false], ['mov', 'App probada', false], ['mov', 'Mapas sin conexión', false], ['mov', 'Adaptador tipo A', false],
+    ['equ', 'Ropa de frío', false], ['equ', 'Medicación y botiquín', false]
+  ].map(function (x, i) { return { id: 'd' + i, cat: x[0], txt: x[1], done: x[2] }; });
+  function sharedItems() {
+    var sh = S.shared;
+    if (sh && sh.seeded) return sh.items || [];
+    // antes de la primera carga: lista validada + lo que ya hubiera (en «Otros»)
+    return CK_DEFAULT.concat(((sh && sh.items) || []).map(function (it) { return Object.assign({ cat: 'otr' }, it); }));
+  }
+  function ckRow(it, i) {
+    return '<div class="ck-row' + (it.done ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" ' + (it.done ? 'checked' : '') + ' data-ck="tog">' +
+      '<span class="ck-t">' + esc(it.txt) + '</span><button class="ck-b" data-ck="edit" aria-label="Modificar">✎</button><button class="ck-b" data-ck="del" aria-label="Quitar">×</button></div>';
+  }
   function checklistHtml(items, id) {
-    return '<div class="ck" id="' + id + '">' + (items.length ? items.map(function (it, i) {
-      return '<div class="ck-row' + (it.done ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" ' + (it.done ? 'checked' : '') + ' data-ck="tog">' +
-        '<span class="ck-t">' + esc(it.txt) + '</span><button class="ck-b" data-ck="edit" aria-label="Modificar">✎</button><button class="ck-b" data-ck="del" aria-label="Quitar">×</button></div>';
-    }).join('') : '<div class="small muted" style="padding:6px 0">Lista vacía.</div>') + '</div>' +
+    return '<div class="ck" id="' + id + '">' + (items.length ? items.map(ckRow).join('') : '<div class="small muted" style="padding:6px 0">Lista vacía.</div>') + '</div>' +
       '<div class="ck-add"><input type="text" id="' + id + '-new" placeholder="Añadir…"><button class="btn small" id="' + id + '-add">' + I.plus + '</button></div>';
   }
-  function wireChecklist(id, getItems, save) {
-    var box = document.getElementById(id);
-    if (!box) return;
-    box.querySelectorAll('.ck-row').forEach(function (row) {
+  // Checklist común por categorías; «Reservas» se rellena sola con lo programado que necesita reserva
+  function groupedChecklistHtml(items, reservas, id) {
+    return '<div id="' + id + '">' + CK_CATS.map(function (c) {
+      var rows = [];
+      items.forEach(function (it, i) { if ((it.cat || 'otr') === c[0]) rows.push(ckRow(it, i)); });
+      var auto = c[0] === 'res' ? reservas.map(function (x) {
+        var ok = !!(x.b.booking && x.b.booking.ok);
+        return '<div class="ck-row' + (ok ? ' on' : '') + '" data-block="' + x.b.id + '" style="cursor:pointer"><input type="checkbox" disabled ' + (ok ? 'checked' : '') + '>' +
+          '<span class="ck-t">' + esc(x.f.nombre) + ' <span class="small muted">· ' + DIAS[x.b.day - 1].corto + ' ' + esc(x.b.start) + '</span>' +
+          (ok ? (x.b.booking.info ? '<br><span class="small" style="color:var(--book)">' + esc(x.b.booking.info) + '</span>' : '') : (x.f.reserva.nota ? '<br><span class="small muted">' + esc(x.f.reserva.nota) + '</span>' : '')) + '</span>' + whoChip(x.b.who) + '</div>';
+      }) : [];
+      if (c[0] === 'otr' && !rows.length) return '';
+      var hechos = items.filter(function (it) { return (it.cat || 'otr') === c[0] && it.done; }).length +
+        (c[0] === 'res' ? reservas.filter(function (x) { return x.b.booking && x.b.booking.ok; }).length : 0);
+      var tot = rows.length + auto.length;
+      return '<div class="ck-cat"><div class="ck-h">' + c[1] + (tot ? ' · ' + hechos + '/' + tot : '') + '</div><div class="ck">' + auto.join('') + rows.join('') +
+        (c[0] === 'res' && !auto.length ? '<div class="small muted" style="padding:4px 0">Aparecen solas al programar lugares que necesitan reserva. Toca una para marcarla como reservada.</div>' : '') + '</div>' +
+        '<div class="ck-add"><input type="text" data-ckcat="' + c[0] + '" placeholder="Añadir…"><button class="btn small" data-ckadd="' + c[0] + '">' + I.plus + '</button></div></div>';
+    }).join('') + '</div>';
+  }
+  function wireRows(box, getItems, save) {
+    box.querySelectorAll('.ck-row[data-i]').forEach(function (row) {
       var i = +row.getAttribute('data-i');
       row.querySelector('[data-ck="tog"]').onchange = function (e) { var it = getItems().slice(); it[i] = Object.assign({}, it[i], { done: e.target.checked }); save(it); };
       row.querySelector('[data-ck="del"]').onclick = function () { var it = getItems().slice(); it.splice(i, 1); save(it); };
@@ -865,10 +902,26 @@
         inp.onblur = commit;
       };
     });
+  }
+  function wireChecklist(id, getItems, save) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    wireRows(box, getItems, save);
     var inp = document.getElementById(id + '-new');
     function add() { var v = inp.value.trim(); if (!v) return; save(getItems().concat([{ id: ST.uid('c'), txt: v, done: false }])); }
     document.getElementById(id + '-add').onclick = add;
     inp.onkeydown = function (e) { if (e.key === 'Enter') add(); };
+  }
+  function wireGroupedChecklist(id, getItems, save) {
+    var box = document.getElementById(id);
+    if (!box) return;
+    wireRows(box, getItems, save);
+    box.querySelectorAll('[data-ckcat]').forEach(function (inp) {
+      var cat = inp.getAttribute('data-ckcat');
+      function add() { var v = inp.value.trim(); if (!v) return; save(getItems().concat([{ id: ST.uid('c'), cat: cat, txt: v, done: false }])); }
+      box.querySelector('[data-ckadd="' + cat + '"]').onclick = add;
+      inp.onkeydown = function (e) { if (e.key === 'Enter') add(); };
+    });
   }
 
   /* ---------- apariencia ---------- */
@@ -915,17 +968,11 @@
       need.push({ b: b, f: f });
     });
     need.sort(function (x, y) { return x.b.day - y.b.day || C.blockStart(x.b) - C.blockStart(y.b); });
-    html += '<h2 class="sec">Reservas del programa</h2>';
-    if (!need.length) html += '<div class="card pad small muted">Aún no hay nada programado que necesite reserva.</div>';
-    else html += '<div class="list">' + need.map(function (x) {
-      var ok = x.b.booking && x.b.booking.ok;
-      return '<div class="card pcard" data-block="' + x.b.id + '"><div class="pi"><div class="pn">' + bullet(x.f) + '<span>' + esc(x.f.nombre) + '</span></div><div class="pz">' + DIAS[x.b.day - 1].corto + ' ' + esc(x.b.start) + ' ' + whoChip(x.b.who) + '</div>' +
-        '<div class="pt">' + (ok ? '<span class="badge done">Reservado</span>' + (x.b.booking.info ? '<span>' + esc(x.b.booking.info) + '</span>' : '') : '<span class="badge I">Pendiente</span><span>' + esc(x.f.reserva.nota || '') + '</span>') + '</div></div></div>';
-    }).join('') + '</div>';
-    // checklist común (se sincroniza solo entre Carlo y María)
-    var shared = (S.shared && S.shared.items) || [];
-    var hechos = shared.filter(function (x) { return x.done; }).length;
-    html += '<h2 class="sec">Checklist del viaje' + (shared.length ? ' · ' + hechos + '/' + shared.length : '') + '</h2><div class="card pad">' + checklistHtml(shared, 'ckShared') +
+    // checklist común por categorías (se sincroniza solo entre Carlo y María); incluye las reservas del programa
+    var shared = sharedItems();
+    var tot = shared.length + need.length;
+    var hechos = shared.filter(function (x) { return x.done; }).length + need.filter(function (x) { return x.b.booking && x.b.booking.ok; }).length;
+    html += '<h2 class="sec">Checklist del viaje · ' + hechos + '/' + tot + '</h2><div class="card pad">' + groupedChecklistHtml(shared, need, 'ckShared') +
       '<p class="small muted" style="margin:8px 0 0">Compartida entre Carlo y María' + (S.shared && S.shared.by ? ' · último cambio: ' + esc(S.shared.by) : '') + '.</p></div>';
     // grupo (solo Carlo)
     if (org) {
@@ -940,7 +987,7 @@
     html += '<h2 class="sec">Ajustes</h2><div class="card pad"><label class="f" style="margin-top:0">Apariencia</label>' + themeHtml() + '<div class="small" style="margin-top:12px">' + notifPermHtml() + '</div></div>';
     html += '<h2 class="sec">Sin conexión</h2>' + offlineHtml() + CREDITOS + '</main>';
     $('#app').innerHTML = html;
-    wireChecklist('ckShared', function () { return (S.shared && S.shared.items) || []; }, function (it) { ST.putShared(it); });
+    wireGroupedChecklist('ckShared', sharedItems, function (it) { ST.putShared(it); });
     document.querySelectorAll('[data-release]').forEach(function (bt) { bt.onclick = function () {
       var k = bt.getAttribute('data-release');
       if (confirm('¿Liberar el nombre «' + (S.claims[k] || {}).name + '»? Ese móvil saldrá de la app.')) { api.release(k); toast('Nombre liberado'); }
