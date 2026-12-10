@@ -971,11 +971,63 @@
     wireCommon();
   }
 
-  /* ---------- DOCUMENTOS (solo Carlo) ---------- */
+  /* ---------- DOCUMENTOS (solo Carlo) ----------
+     Los PDF se guardan SOLO en este móvil (IndexedDB): no se suben a la web ni a Firebase. */
+  var DOCDB = {
+    open: function () {
+      return new Promise(function (ok, ko) {
+        var r = indexedDB.open('nyc27-docs', 1);
+        r.onupgradeneeded = function () { r.result.createObjectStore('docs', { keyPath: 'id' }); };
+        r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); };
+      });
+    },
+    tx: function (mode, fn) {
+      return DOCDB.open().then(function (db) {
+        return new Promise(function (ok, ko) {
+          var t = db.transaction('docs', mode), st = t.objectStore('docs'), res = fn(st);
+          t.oncomplete = function () { ok(res && res.result); }; t.onerror = function () { ko(t.error); };
+        });
+      });
+    },
+    all: function () { return DOCDB.tx('readonly', function (st) { return st.getAll(); }); },
+    put: function (d) { return DOCDB.tx('readwrite', function (st) { st.put(d); }); },
+    del: function (id) { return DOCDB.tx('readwrite', function (st) { st.delete(id); }); }
+  };
+  function fmtKB(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
   function renderDocs() {
     var html = header('Documentos', 'Documentación y reservas');
-    html += '<main><div class="card empty"><div class="big">En preparación</div>Aquí estarán los documentos del viaje y las reservas, solo para consulta. Se completa en la Fase 5.</div></main>';
+    html += '<main>';
+    html += '<h2 class="sec">Mis PDF</h2><div class="card pad"><div class="list" id="docList"><div class="small muted">Cargando…</div></div>' +
+      '<label class="btn yellow full" style="margin-top:12px">' + I.doc + ' Añadir PDF<input type="file" id="docIn" accept="application/pdf,image/*" multiple hidden></label>' +
+      '<p class="small muted" style="margin:8px 0 0">Se guardan solo en este móvil y se abren sin conexión. No se suben a la web.</p></div></main>';
     $('#app').innerHTML = html;
+    wireCommon();
+    if (!('indexedDB' in window)) { $('#docList').innerHTML = '<div class="small muted">Este navegador no permite guardar archivos.</div>'; return; }
+    function list() {
+      DOCDB.all().then(function (ds) {
+        var box = $('#docList'); if (!box) return;
+        ds.sort(function (a, b) { return a.name.localeCompare(b.name); });
+        box.innerHTML = ds.length ? ds.map(function (d) {
+          return '<div class="row-btns" style="align-items:center"><button class="btn ghost small" data-docopen="' + esc(d.id) + '" style="flex:1 1 60%;justify-content:flex-start">' + I.doc + ' ' + esc(d.name) + ' <span class="muted">· ' + fmtKB(d.size) + '</span></button>' +
+            '<button class="btn ghost small" data-docdel="' + esc(d.id) + '" style="flex:none">Quitar</button></div>';
+        }).join('') : '<div class="small muted">Aún no hay documentos en este móvil.</div>';
+        box.querySelectorAll('[data-docopen]').forEach(function (b) {
+          b.onclick = function () {
+            var d = ds.filter(function (x) { return x.id === b.dataset.docopen; })[0];
+            if (d) window.open(URL.createObjectURL(d.blob), '_blank');
+          };
+        });
+        box.querySelectorAll('[data-docdel]').forEach(function (b) {
+          b.onclick = function () { DOCDB.del(b.dataset.docdel).then(function () { toast('Documento quitado'); list(); }); };
+        });
+      }, function () { $('#docList').innerHTML = '<div class="small muted">No se pudieron leer los documentos.</div>'; });
+    }
+    $('#docIn').onchange = function (e) {
+      var fs = [].slice.call(e.target.files || []);
+      Promise.all(fs.map(function (f) { return DOCDB.put({ id: f.name + '|' + f.size, name: f.name, size: f.size, blob: f, added: Date.now() }); }))
+        .then(function () { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); toast(fs.length + ' documento(s) guardado(s)'); list(); });
+    };
+    list();
   }
 
   function downloadPhotos(el) {
