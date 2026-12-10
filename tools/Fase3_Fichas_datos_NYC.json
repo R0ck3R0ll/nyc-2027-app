@@ -89,7 +89,8 @@
   "86": "Nordstrom Rack",
   "87": "Piccola Cucina Osteria",
   "88": "Piccola Cucina Uptown",
-  "89": "RiseNY"
+  "89": "RiseNY",
+  "90": "Leo's Bagels"
  },
  "fichas": [
   {
@@ -11040,6 +11041,118 @@
     "Fever (precios y valoraciones)",
     "Go City (horario por día)",
     "Fotos: riseny.com (promocionales)"
+   ]
+  },
+  {
+   "num": 90,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Financial District · Hanover Square",
+   "nombre": "Leo's Bagels",
+   "subtitulo": "Bagels hechos a mano en el distrito financiero, a un paso del Toro y del ferry de la Estatua",
+   "tags": [
+    "30–45'",
+    "~$10–20 pp",
+    "Metro 25'"
+   ],
+   "que_es": [
+    "Tienda de bagels abierta en 2007 en Hanover Square, en pleno distrito financiero, por Adam Pomerantz, un antiguo directivo de Merrill Lynch que antes había fundado Murray's Bagels. Se llama como su tío abuelo Leo y, a la vez, son las siglas de «<b>L</b>ox, <b>E</b>ggs and <b>O</b>nions» (salmón, huevos y cebolla).",
+    "Los bagels se enrollan a mano y se hierven en pequeñas tandas durante todo el día. Además de los bagels con <b>cream cheese</b> de sabores, tiene vitrina de pescados ahumados y bocadillos de desayuno con huevo. Está a 5 minutos del Toro de Wall Street y a 10 del ferry de la Estatua de la Libertad."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Lun–vie 6:00–16:00 · sáb–dom 7:00–17:00",
+     ""
+    ],
+    [
+     "Dirección",
+     "3 Hanover Sq, esquina con Stone St",
+     "Financial District"
+    ],
+    [
+     "Desde el hotel",
+     "Metro 2/3 desde Times Sq–42 St hasta Wall St",
+     "~25 min"
+    ],
+    [
+     "Qué pedir",
+     "«The Traditional» (salmón Nova, cream cheese, tomate, cebolla y alcaparras) · bagel de sal con cream cheese de aceitunas",
+     "los bocadillos son grandes"
+    ],
+    [
+     "Precio",
+     "~$10–20 por persona",
+     "→ ~$70–140 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12127854700\">+1 212 785 4700</a>",
+     ""
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Muy pocas mesas</b> (una barra junto al escaparate y algunos bancos): con 7 personas, puede tocar pedir para llevar.",
+    "<b>Entre semana, a primera hora, hay cola de oficinistas</b>; en las horas punta el servicio puede ir lento."
+   ],
+   "reserva": {
+    "tipo": "no",
+    "dias": null,
+    "efectiva": null,
+    "nota": "",
+    "enlaces": []
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.3,
+    "num": 2800,
+    "pos": [
+     "Bocadillos de bagel generosos y sabrosos",
+     "Personal amable que ayuda a elegir",
+     "Bagels con buena corteza (5/5 en Time Out, septiembre de 2026)"
+    ],
+    "neg": [
+     "Precios algo altos",
+     "Muy pocas mesas",
+     "Servicio lento en las horas punta"
+    ]
+   },
+   "combina": [
+    9,
+    13,
+    10,
+    12
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Leo's Bagels",
+    "direccion": "3 Hanover Square, New York, NY 10004",
+    "lat": 40.70494,
+    "lng": -74.00973
+   },
+   "fotos": {
+    "hero": "f90_hero",
+    "alt": "Bagel de desayuno con huevo, bacon y queso",
+    "gal": [
+     [
+      "f90_g1",
+      "La vitrina de pescados ahumados"
+     ],
+     [
+      "f90_g2",
+      "Cream cheese de sabores para untar"
+     ]
+    ]
+   },
+   "fuentes": [
+    "leosbagels.com (historia y fotos)",
+    "Time Out, 16/09/2026 (horario, valoración 5/5)",
+    "Wanderlog (valoraciones de Google y Tripadvisor)",
+    "MenuPages (carta y precios)",
+    "Fotos: leosbagels.com (promocionales)"
    ]
   }
  ]
