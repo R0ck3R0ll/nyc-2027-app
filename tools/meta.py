@@ -168,4 +168,7 @@ META = {
              notas={1: "1 de enero: horario de festivo sin confirmar"}),
     88: dict(dur=90,  h="11:30-23:00", meal=["com", "cen"],
              notas={1: "1 de enero: horario de festivo sin confirmar"}),
+    89: dict(dur=75,  h=week("10:00-18:00", "10:00-18:00", "10:00-18:00", "10:00-18:00",
+                             "10:00-20:00", "10:00-20:00", "10:00-18:00"),
+             notas={"*": "Última entrada 1 h antes del cierre; en fiestas el horario puede alargarse"}),
 }

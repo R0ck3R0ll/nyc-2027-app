@@ -88,7 +88,8 @@
   "85": "Century 21 NYC",
   "86": "Nordstrom Rack",
   "87": "Piccola Cucina Osteria",
-  "88": "Piccola Cucina Uptown"
+  "88": "Piccola Cucina Uptown",
+  "89": "RiseNY"
  },
  "fichas": [
   {
@@ -10922,6 +10923,109 @@
     "piccolacucinagroup.com (concepto, horario, menú de mediodía)",
     "OpenTable (precios, grupos, valoraciones)",
     "Fotos aportadas por Carlo"
+   ]
+  },
+  {
+   "num": 89,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Experiencias",
+   "zona": "Times Square · calle 45",
+   "nombre": "RiseNY",
+   "subtitulo": "La historia de Nueva York en siete salas y un vuelo 4D sobre la ciudad",
+   "tags": [
+    "1–1,5 h",
+    "~$47 pp",
+    "A pie 5'"
+   ],
+   "que_es": [
+    "Atracción abierta en 2022 a media manzana de Times Square. Empieza con una <b>película de Ric Burns narrada por Jeff Goldblum</b>, en una réplica de la antigua estación de metro de City Hall, y sigue por <b>siete salas</b> sobre la ciudad: moda (con el museo del FIT), Broadway, finanzas, rascacielos (con The Skyscraper Museum), televisión y radio, cine (con el Festival de Tribeca) y música.",
+    "Termina con el <b>vuelo</b>: los asientos se elevan unos 12 m ante una cúpula de proyección de 180° y se «sobrevuela» Nueva York con imágenes aéreas en 8K, viento, bruma y olores. Dura unos minutos y es lo más valorado."
+   ],
+   "practica": [
+    [
+     "Duración",
+     "1–1,5 h",
+     "película, salas y vuelo"
+    ],
+    [
+     "Horario",
+     "Dom–jue 10:00–18:00 · vie–sáb 10:00–20:00",
+     "última entrada 1 h antes del cierre; en fiestas puede alargarse"
+    ],
+    [
+     "Dirección",
+     "160 W 45th St, entre la 6th y la 7th Ave",
+     ""
+    ],
+    [
+     "Desde el hotel",
+     "A pie 5 min",
+     ""
+    ],
+    [
+     "Precio",
+     "$47 desde 13 años · VIP $67",
+     "→ ~$330 los 7; la VIP permite entrar a cualquier hora del día y da prioridad en el vuelo"
+    ],
+    [
+     "Vuelo",
+     "Altura mínima 1 m",
+     "se puede saltar"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Colas en días punta:</b> hay quejas de esperas largas en festivos, incluso con entrada comprada.",
+    "<b>La parte de museo es ligera:</b> varias opiniones la ven corta o repetitiva, y el vuelo dura pocos minutos."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Entrada con fecha y hora (pases cada 15–30 min)",
+    "enlaces": [
+     [
+      "Comprar en riseny.com",
+      "https://www.riseny.com/tickets"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "Fever",
+    "nota": 4.7,
+    "num": 601,
+    "pos": [
+     "El vuelo final, lo mejor de la visita",
+     "Se aprende la historia de la ciudad de forma amena",
+     "Personal amable",
+     "Bien para familias"
+    ],
+    "neg": [
+     "Colas largas en días punta",
+     "El museo se queda corto y el vuelo dura poco",
+     "Caro para lo que dura"
+    ]
+   },
+   "combina": [
+    6,
+    65,
+    7,
+    22
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "RiseNY",
+    "direccion": "160 W 45th St, New York, NY 10036",
+    "lat": 40.75766,
+    "lng": -73.98487
+   },
+   "fotos": null,
+   "fuentes": [
+    "riseny.com (película, salas, horario, altura mínima)",
+    "Fever (precios y valoraciones)",
+    "Go City (horario por día)"
    ]
   }
  ]
