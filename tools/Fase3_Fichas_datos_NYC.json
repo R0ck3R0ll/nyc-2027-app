@@ -11021,11 +11021,25 @@
     "lat": 40.75766,
     "lng": -73.98487
    },
-   "fotos": null,
+   "fotos": {
+    "hero": "f89_hero",
+    "alt": "La fachada de RiseNY en la calle 45, con el mural de la Estatua de la Libertad",
+    "gal": [
+     [
+      "f89_g1",
+      "La película, en la réplica de la estación de metro de City Hall"
+     ],
+     [
+      "f89_g2",
+      "Maquetas de los rascacielos en la sala del skyline"
+     ]
+    ]
+   },
    "fuentes": [
     "riseny.com (película, salas, horario, altura mínima)",
     "Fever (precios y valoraciones)",
-    "Go City (horario por día)"
+    "Go City (horario por día)",
+    "Fotos: riseny.com (promocionales)"
    ]
   }
  ]
