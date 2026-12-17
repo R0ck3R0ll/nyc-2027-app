@@ -175,8 +175,7 @@ META = {
                          "06:00-16:00", "07:00-17:00", "07:00-17:00"), meal=["des", "com"]),
     91: dict(dur=25,  h=week("08:00-22:00", "08:00-22:00", "08:00-22:00", "08:00-23:00",
                          "08:00-23:00", "08:00-23:00", "08:00-22:00"), meal=["com", "cen", "snk"]),
-    92: dict(dur=75,  h=week("17:00-21:30", "17:00-21:30", "17:00-21:30", "17:00-21:30",
-                         "12:00-21:30", "12:00-21:30", "12:00-21:30"), meal=["com", "cen"],
-             notas={4: "Lunes a jueves también abre a mediodía, de 12:00 a 14:30", 5: "Lunes a jueves también abre a mediodía, de 12:00 a 14:30",
-                    6: "Lunes a jueves también abre a mediodía, de 12:00 a 14:30", 7: "Lunes a jueves también abre a mediodía, de 12:00 a 14:30"}),
+    92: dict(dur=75,  h="12:00-21:30", meal=["com", "cen"],
+             notas={4: "Lunes a jueves cierra de 14:30 a 17:00", 5: "Lunes a jueves cierra de 14:30 a 17:00",
+                    6: "Lunes a jueves cierra de 14:30 a 17:00", 7: "Lunes a jueves cierra de 14:30 a 17:00"}),
 }
