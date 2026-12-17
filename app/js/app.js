@@ -444,7 +444,12 @@
   // Paradas de una propuesta → bloques del programa (guardan las alternativas para poder sustituir)
   function stopsToBlocks(stops, day, origen) {
     return stops.map(function (s) {
-      if (s.n == null) return { day: day, start: C.fmt(s.start), dur: s.dur, status: 'plan', type: 'free', title: s.titulo, place: s.libre === 'descanso' ? 'hotel' : s.libre === 'musical' ? 'teatros' : null };
+      if (s.n == null) {
+        var fb = { day: day, start: C.fmt(s.start), dur: s.dur, status: 'plan', type: 'free', title: s.titulo, place: s.libre === 'descanso' ? 'hotel' : s.libre === 'musical' ? 'teatros' : null };
+        if (s.nota) fb.note = s.nota;
+        if (origen) fb.origen = origen;
+        return fb;
+      }
       var alts = (s.cands || []).filter(function (x) { return x !== s.n; });
       var b = { day: day, n: s.n, start: C.fmt(s.start), dur: s.dur, status: 'plan', type: 'place', note: s.nota || '' };
       if (alts.length) b.alt = alts;
