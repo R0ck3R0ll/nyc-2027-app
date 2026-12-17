@@ -90,7 +90,9 @@
   "87": "Piccola Cucina Osteria",
   "88": "Piccola Cucina Uptown",
   "89": "RiseNY",
-  "90": "Leo's Bagels"
+  "90": "Leo's Bagels",
+  "91": "Gray's Papaya",
+  "92": "Cho Dang Gol"
  },
  "fichas": [
   {
@@ -11153,6 +11155,234 @@
     "Wanderlog (valoraciones de Google y Tripadvisor)",
     "MenuPages (carta y precios)",
     "Fotos: leosbagels.com (promocionales)"
+   ]
+  },
+  {
+   "num": 91,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Upper West Side · Broadway con la 72",
+   "nombre": "Gray's Papaya",
+   "subtitulo": "El puesto de perritos calientes más famoso de Nueva York, desde 1973, en la salida del metro de la calle 72",
+   "tags": [
+    "15–20'",
+    "~$5–10 pp",
+    "Metro 15'"
+   ],
+   "que_es": [
+    "Puesto de perritos calientes abierto en 1973 por Nicholas Gray, antiguo socio de Papaya King, en la esquina de <b>Broadway con la calle 72</b>. Es el último local que queda de la casa y uno de los más reconocibles de la ciudad: letrero amarillo, carteles de «When you're hungry, or broke, or just in a hurry!» y barras para comer de pie.",
+    "Lo suyo es el <b>perrito de ternera</b> con chucrut o cebolla en salsa y los <b>zumos tropicales</b> sin alcohol (papaya, piña colada, coco, plátano). El combo <b>«Recession Special»</b> son dos perritos y un zumo. Ha salido en películas y series como <i>Tienes un e-mail</i>, <i>Jungla de cristal: la venganza</i> y <i>Sexo en Nueva York</i>, y Anthony Bourdain lo tenía entre sus favoritos."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Dom–mié 8:00–22:00 · jue–sáb hasta 23:00",
+     "según Tripadvisor; antes abría 24 h"
+    ],
+    [
+     "Dirección",
+     "2090 Broadway, esquina con la calle 72",
+     "a la salida del metro 72 St (1/2/3)"
+    ],
+    [
+     "Desde el hotel",
+     "Metro 1 desde 50 St hasta 72 St",
+     "~15 min"
+    ],
+    [
+     "Qué pedir",
+     "Perrito con chucrut y cebolla en salsa · zumo de papaya",
+     "«Recession Special»: 2 perritos + zumo"
+    ],
+    [
+     "Precio",
+     "Perrito ~$3,50 · Recession Special ~$7,50",
+     "→ ~$50–60 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12127990243\">+1 212 799 0243</a>",
+     ""
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Solo se come de pie:</b> un par de barras junto a la ventana. Con 7 personas, mejor pedir y comer de camino a Levain (ficha 68) y al Museo de Historia Natural.",
+    "<b>En hora punta hay cola,</b> pero avanza rápido."
+   ],
+   "reserva": {
+    "tipo": "no",
+    "dias": null,
+    "efectiva": null,
+    "nota": "",
+    "enlaces": []
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.2,
+    "num": 6714,
+    "pos": [
+     "Perritos baratos y sabrosos",
+     "El zumo de papaya",
+     "Servicio rapidísimo y ambiente de los años 70 (8/10 en The Infatuation, 2024)"
+    ],
+    "neg": [
+     "Colas en hora punta",
+     "El zumo y la cebolla, demasiado dulces para algunos",
+     "Solo para comer de pie"
+    ]
+   },
+   "combina": [
+    68,
+    18,
+    23
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Gray's Papaya",
+    "direccion": "2090 Broadway, New York, NY 10023",
+    "lat": 40.77822,
+    "lng": -73.98159
+   },
+   "fotos": {
+    "hero": "f91_hero",
+    "alt": "El letrero de Gray's Papaya en Broadway con la calle 72",
+    "gal": [
+     [
+      "f91_g1",
+      "Perritos con chucrut, cebolla y mostaza"
+     ],
+     [
+      "f91_g2",
+      "El zumo de papaya"
+     ]
+    ]
+   },
+   "fuentes": [
+    "Wikipedia (historia, precio 2026, películas)",
+    "The Infatuation, 23/08/2024 (Recession Special, 8/10)",
+    "Tripadvisor (horario; 4,0 con 1.616 opiniones)",
+    "Wanderlog (Google 4,2 con 6.714 reseñas)",
+    "Fotos: Wikimedia Commons (Kidfly182, CC BY-SA 4.0) y grayspapaya.nyc (promocionales)"
+   ]
+  },
+  {
+   "num": 92,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Koreatown · calle 35",
+   "nombre": "Cho Dang Gol",
+   "subtitulo": "Cocina casera coreana junto a Koreatown, famosa por el tofu que hacen cada día desde 1997",
+   "tags": [
+    "75'",
+    "~$25–35 pp",
+    "Metro 15'"
+   ],
+   "que_es": [
+    "Restaurante coreano abierto en 1997 en la calle 35, en el borde de <b>Koreatown</b>, el barrio coreano junto a Herald Square. Su especialidad es el <b>tofu hecho cada día en la casa</b>, suave y todavía templado, que sirve en guisos en olla de barro (<i>sundubu</i>), cazuelas y platos para compartir. Está en la guía Michelin (Bib Gourmand en 2025: buena cocina a precio moderado).",
+    "Como en todo restaurante coreano, a la mesa llegan <b>banchan</b>, aperitivos variados que se rellenan sin coste. Además del tofu hay <b>bulgogi</b> (ternera marinada), tortitas de marisco y cebolleta (<i>pajeon</i>), bibimbap y pollo frito, y platos sin picante. A dos manzanas está la calle 32, el corazón de Koreatown, llena de neones y con el Empire State al fondo."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Lun–jue 12:00–14:30 y 17:00–21:30 · vie–dom 12:00–21:30",
+     "según la guía Michelin"
+    ],
+    [
+     "Dirección",
+     "55 W 35th St, entre la 5th y la 6th Ave",
+     "Koreatown · Herald Square"
+    ],
+    [
+     "Desde el hotel",
+     "Metro N/Q/R/W desde 49 St hasta 34 St–Herald Sq",
+     "~15 min"
+    ],
+    [
+     "Qué pedir",
+     "Guiso de tofu con marisco · bulgogi · tortita de marisco y cebolleta · bibimbap",
+     "los guisos se piden con o sin picante"
+    ],
+    [
+     "Precio",
+     "~$25–35 por persona",
+     "→ ~$175–245 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12126958222\">+1 212 695 8222</a>",
+     "reservas por teléfono"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Para cenar hay espera</b> de 30–35 minutos sin reserva: para 7, reservar por teléfono (no está en OpenTable).",
+    "<b>De lunes a jueves la cocina cierra a las 21:30:</b> reservar como tarde a las 20:00."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Reserva recomendada para 7 · por teléfono",
+    "enlaces": [
+     [
+      "Web del restaurante (chodanggolnyc.com)",
+      "https://chodanggolnyc.com/"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.6,
+    "num": 3291,
+    "pos": [
+     "Tofu casero excelente",
+     "Banchan abundante que se rellena",
+     "Raciones generosas a buen precio y personal atento"
+    ],
+    "neg": [
+     "Esperas largas en la cena",
+     "Local lleno y animado, con poco espacio",
+     "Lista de espera por SMS que a veces falla"
+    ]
+   },
+   "combina": [
+    56,
+    81,
+    2,
+    16
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Cho Dang Gol",
+    "direccion": "55 W 35th St, New York, NY 10001",
+    "lat": 40.75036,
+    "lng": -73.98676
+   },
+   "fotos": {
+    "hero": "f92_hero",
+    "alt": "Guiso de tofu con marisco en olla de barro",
+    "gal": [
+     [
+      "f92_g1",
+      "Mesa con banchan, guisos y bulgogi"
+     ],
+     [
+      "f92_g2",
+      "Bulgogi de ternera"
+     ]
+    ]
+   },
+   "fuentes": [
+    "Guía Michelin 2026 (descripción, horario, Bib Gourmand 2025)",
+    "Time Out (platos)",
+    "Wanderlog (Google 4,6 con 3.291 reseñas; Tripadvisor 4,0)",
+    "OpenTable (precio, teléfono)",
+    "Fotos: chodanggolnyc.com (promocionales)"
    ]
   }
  ]
