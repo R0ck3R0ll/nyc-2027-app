@@ -21,18 +21,19 @@ window.PLANES = [
   /* ---------- Día 2 · sábado 2 de enero ---------- */
   {
     id: 'P2', dia: 2, tipo: 'completo', titulo: '5th Avenue navideña', zona: 'Midtown · Herald Square · Central Park · 5th Ave',
-    resumen: 'Desayuno con espectáculo, Rockefeller a primera hora, Target, Central Park y, al anochecer, Tiffany, los escaparates de la 5th Avenue, las luces de Saks y el árbol de noche.',
+    resumen: 'Desayuno con espectáculo, Rockefeller a primera hora, Target, Central Park con patinaje en el Wollman Rink y, al anochecer, Tiffany, los escaparates de la 5th Avenue, las luces de Saks y el árbol de noche.',
     paradas: [
       { n: 73, t: '09:00', d: 75, alt: [67], nota: 'Desayuno con espectáculo' },
       { n: 7, t: '10:30', nota: 'Antes de que se llene la plaza' },
       { n: 81, t: '11:55', d: 75, alt: [56, 89] },
       { n: 65, t: '13:20', d: 40, alt: [64, 74], nota: 'Comida' },
-      { n: 23, t: '14:15', d: 150, nota: 'Entrada por Columbus Circle; salida por Grand Army Plaza (5th Ave). Anochece ~16:40' },
-      { n: 57, t: '17:05', d: 40, nota: '5th Ave con la 57, junto a Bergdorf' },
-      { n: 27, t: '17:50', d: 75, nota: 'De Bergdorf (calle 58) hacia el sur hasta Saks; Trump Tower queda en el recorrido' },
-      { n: 26, t: '19:20', d: 15, nota: 'Pase cada 10 min' },
-      { n: 25, t: '19:40', d: 30, nota: 'De noche' },
-      { n: 79, t: '20:25', d: 90, alt: [74, 75], nota: 'Cena (reservar para 7)' }
+      { n: 23, t: '14:15', d: 85, nota: 'Entrada por Columbus Circle; terminar en el Wollman Rink (extremo sureste)' },
+      { n: 24, t: '15:55', d: 75, nota: 'Patinaje al atardecer (anochece ~16:40). Entrada con hora online; en fiestas, llegar antes de la hora' },
+      { n: 57, t: '17:20', d: 40, nota: '5th Ave con la 57, junto a Bergdorf' },
+      { n: 27, t: '18:05', d: 75, nota: 'De Bergdorf (calle 58) hacia el sur hasta Saks; Trump Tower queda en el recorrido' },
+      { n: 26, t: '19:35', d: 15, nota: 'Pase cada 10 min' },
+      { n: 25, t: '19:55', d: 30, nota: 'De noche' },
+      { n: 79, t: '20:40', d: 90, alt: [74, 75], nota: 'Cena (reservar para 7)' }
     ]
   },
 
