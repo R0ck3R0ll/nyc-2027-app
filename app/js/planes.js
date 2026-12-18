@@ -54,16 +54,16 @@ window.PLANES = [
 
   /* ---------- Día 4 · lunes 4 de enero ---------- */
   {
-    id: 'P4', dia: 4, tipo: 'completo', titulo: 'Summit y Downtown', zona: 'Midtown · Chinatown · SoHo · World Trade Center',
-    resumen: 'Desayuno americano, el Summit a primera hora, Chinatown y Little Italy, comida en SoHo, el museo del 9/11 gratis y cena en Katz\'s.',
+    id: 'P4', dia: 4, tipo: 'completo', titulo: 'Summit, Downtown y Dyker Heights', zona: 'Midtown · Chinatown · SoHo · Dyker Heights (Brooklyn)',
+    resumen: 'Desayuno americano, el Summit a primera hora, Chinatown y Little Italy, comida en SoHo, las casas de Navidad de Dyker Heights y cena en Katz\'s.',
     paradas: [
       { n: 74, t: '09:00', d: 45, alt: [73], nota: 'Desayuno americano completo' },
       { n: 3, t: '10:15', d: 105, nota: 'A primera hora, con menos cola (entrada con hora)' },
       { n: 50, t: '12:30', d: 75, alt: [47] },
       { n: 87, t: '14:05', d: 90, alt: [66], nota: 'Comida (reserva por email: 6 o más)' },
       { n: 48, t: '15:45', d: 90, alt: [49] },
-      { n: 12, t: '17:30', d: 90, nota: 'Lunes: museo gratis de 17:30 a 19:00 (entradas online ese día desde las 7:00)' },
-      { n: 69, t: '20:00', d: 60, alt: [72], nota: 'Cena (no reserva)' }
+      { n: 30, t: '18:00', d: 90, nota: 'Calles 83–86 entre las avenidas 11 y 13. Desde SoHo: metro D (Broadway–Lafayette St) hasta 79 St y 15 min a pie, o R (Prince St) hasta 86 St' },
+      { n: 69, t: '20:15', d: 60, alt: [72], nota: 'Cena (no reserva). Desde Dyker: metro D hasta Broadway–Lafayette St y F hasta 2 Av' }
     ]
   },
 
