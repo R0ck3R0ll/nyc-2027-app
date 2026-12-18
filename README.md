@@ -7,8 +7,8 @@ Funciona sin conexión y sincroniza el programa entre todos los móviles con Fir
 
 | Pestaña | Qué hace |
 |---|---|
-| Programa | Días 1–7, vacíos hasta confirmar una sugerencia o añadir lugares. Avisos de tiempos, horarios, excluyentes y reservas; carga del día; «Ir» y «Ruta del día» abren Google Maps; «Cambiar» sustituye un bloque por una alternativa cercana de duración parecida (restaurantes: solo cercanía) |
-| Sugerencias | Itinerarios de día completo (días 2–6) y de medio día (1 y 7) en tres niveles; quitan lo ya visitado o programado y respetan lo que ya hay en el día |
+| Programa | Días 1–7, vacíos hasta confirmar una sugerencia o añadir lugares. Avisos de tiempos, horarios, excluyentes y reservas; carga del día; «Ir» y «Ruta del día» abren Google Maps; «Cambiar» sustituye un bloque por una alternativa cercana de duración parecida (restaurantes: solo cercanía). Si un día combina un plan común de media jornada con uno de familia, sale entre las dos partes cómo enlazarlos (dónde os separáis o el punto de encuentro, y el trayecto de cada familia; `PLANES_ENLACES` en `app/js/planes.js`) |
+| Sugerencias | Planes conjuntos (días 2–6: día completo; el 6, también mañana y tarde), planes de familia (cada móvil ve los de la suya) e itinerarios en tres niveles; quitan lo ya visitado o programado y respetan lo que ya hay en el día |
 | Lugares | Banco de las 92 fichas con filtros (imprescindibles de tu familia / otras opciones, estado, categoría, abierto tal día) |
 | Ahora | Qué se puede hacer desde donde estáis con el tiempo libre hasta el siguiente compromiso |
 | Viaje | Hotel, vuelos, reservas del programa, grupo e invitación, fotos sin conexión |

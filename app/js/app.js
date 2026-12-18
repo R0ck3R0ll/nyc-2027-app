@@ -287,12 +287,14 @@
     if (list.length || hasGhost) {
       html += '<div class="timeline">';
       var prevMine = null;
+      var enl = enlaceDia(day, fam);
       var ghosts = ST.unseen().filter(function (n) { return n.ghost && n.ghost.day === day; });
       var items = list.slice();
       ghosts.forEach(function (g) { items.push({ ghost: g, start: g.ghost.start }); });
       items.sort(function (x, y) { return C.toMin(x.start) - C.toMin(y.start); });
       items.forEach(function (b, i) {
         if (b.ghost) { html += ghostCard(b.ghost); return; }
+        if (enl && b.id === enl.antes) html += enl.html;
         var mine = C.covers(b.who, fam);
         var warns = (mine ? an.byId[b.id] : anO && anO.byId[b.id]) || [];
         if (prevMine && mine) {
@@ -302,6 +304,7 @@
           html += '<div class="gap"><div class="gl"></div><div class="gi' + (bad ? ' bad' : '') + '">' + (tr.min ? modeIcon(tr.modo) + modeTxt(tr) : 'Al lado') + (free - tr.min > 10 ? ' · ' + C.durTxt(free - tr.min) + ' libres' : bad ? ' · faltan ' + (tr.min - free) + ' min' : '') + '</div></div>';
         }
         html += blockCard(b, warns);
+        if (enl && b.id === enl.despues) html += enl.html;
         if (mine) prevMine = b;
       });
       html += '</div>';
@@ -531,12 +534,24 @@
   }
 
   /* ---------- PLANES CONJUNTOS ---------- */
+  // Un plan de media jornada no se ofrece si su franja ya tiene planes en el programa
+  function franjaOcupada(p, day, fam) {
+    if (p.tipo === 'completo' || !p.paradas.length) return null;
+    var u = p.paradas[p.paradas.length - 1], fu = u.n != null ? C.ficha(u.n) : null;
+    var a = C.toMin(p.paradas[0].t), z = C.toMin(u.t) + (u.d || (fu && fu.plan && fu.plan.dur) || 60);
+    var hay = C.lineBlocks(ST.blocks(), day, fam).some(function (b) { return b.type !== 'fixed' && C.blockStart(b) < z && C.blockEnd(b) > a; });
+    return hay ? 'Ya hay planes en el programa entre las ' + C.fmt(a) + ' y las ' + C.fmt(z) + '.' : null;
+  }
+  function planCard(p, g, tipo, extra, btn, ocup) {
+    return '<div class="card scard"><div class="kicker">' + esc(tipo ? tipo.nombre : '') + extra + '</div><h3>' + esc(p.titulo) + '</h3><div class="sz">' + esc(p.zona) + (!ocup && g.stops.length ? ' · ' + C.fmt(g.start) + '–' + C.fmt(g.end) : '') + '</div><p class="sr">' + esc(p.resumen) + '</p>' +
+      (ocup ? '<p class="small muted" style="margin:8px 0 0">' + esc(ocup) + '</p>' : stopsHtml(g) + (g.stops.length ? '<div style="margin-top:12px">' + btn + '</div>' : '')) + '</div>';
+  }
   function renderPlanes() {
     var day = curDay();
     var d = DIAS[day - 1];
     var html = header('Sugerencias', 'Planes para ir las dos familias juntas');
     html += '<main>' + sugTabs('planes') + dayChips(day, 'data-day');
-    var planes = (window.PLANES || []).filter(function (p) { return p.dia === day; });
+    var planes = (window.PLANES || []).filter(function (p) { return p.dia === day && !p.fam; });
     var existing = C.lineBlocks(ST.blocks(), day, 'all').filter(function (b) { return b.type !== 'fixed'; });
     html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (existing.length ? ' · se respetan los ' + existing.length + ' bloques ya programados' : '') + '</p>';
     var gens = planes.map(function (p) {
@@ -547,8 +562,7 @@
     planes.forEach(function (p, i) {
       var g = gens[i];
       var tipo = (window.PLANES_TIPOS || []).filter(function (t) { return t.id === p.tipo; })[0];
-      html += '<div class="card scard"><div class="kicker">' + esc(tipo ? tipo.nombre : '') + '</div><h3>' + esc(p.titulo) + '</h3><div class="sz">' + esc(p.zona) + (g.stops.length ? ' · ' + C.fmt(g.start) + '–' + C.fmt(g.end) : '') + '</div><p class="sr">' + esc(p.resumen) + '</p>' + stopsHtml(g) +
-        (g.stops.length ? '<div style="margin-top:12px"><button class="btn yellow full" data-plan="' + i + '">' + I.check + ' Cargar en el ' + d.corto + '</button></div>' : '') + '</div>';
+      html += planCard(p, g, tipo, '', '<button class="btn yellow full" data-plan="' + i + '">' + I.check + ' Cargar en el ' + d.corto + '</button>', franjaOcupada(p, day, 'all'));
     });
     html += '</div></main>';
     $('#app').innerHTML = html;
@@ -566,10 +580,94 @@
     });
   }
   function renderPlanesFamilia() {
+    var day = curDay();
+    var d = DIAS[day - 1];
+    var fam = myFam();
     var html = header('Sugerencias', 'Planes solo para tu familia');
-    html += '<main>' + sugTabs('familia') + '<div class="card empty"><div class="big">Próximamente</div>Aquí irán los planes de cada familia, con los imprescindibles que no se comparten y los espectáculos.</div></main>';
+    html += '<main>' + sugTabs('familia') + dayChips(day, 'data-day');
+    var planes = (window.PLANES || []).filter(function (p) { return p.dia === day && p.fam === fam; });
+    var existing = C.lineBlocks(ST.blocks(), day, fam).filter(function (b) { return b.type !== 'fixed'; });
+    html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (existing.length ? ' · se respetan los ' + existing.length + ' bloques ya programados' : '') + '</p>';
+    var gens = planes.map(function (p) {
+      return C.generate({ titulo: p.titulo, zona: p.zona, resumen: p.resumen, niveles: { plan: p.paradas } }, 'plan', day, ST.blocks(), fam, fam);
+    });
+    if (!planes.length) html += '<div class="card empty"><div class="big">Sin planes de familia</div>Este día no tiene planes solo para tu familia.</div>';
+    html += '<div class="list">';
+    planes.forEach(function (p, i) {
+      var g = gens[i];
+      var tipo = (window.PLANES_TIPOS || []).filter(function (t) { return t.id === p.tipo; })[0];
+      html += planCard(p, g, tipo, ' · solo tu familia', '<button class="btn yellow full" data-fplan="' + i + '">' + I.check + ' Cargar en el ' + d.corto + ' para mi familia</button>', franjaOcupada(p, day, fam));
+    });
+    html += '</div></main>';
     $('#app').innerHTML = html;
     bindSugTabs();
+    document.querySelectorAll('[data-fplan]').forEach(function (b) {
+      b.onclick = function () {
+        var p = planes[+b.dataset.fplan], g = gens[+b.dataset.fplan];
+        var list = stopsToBlocks(g.stops, day, p.id);
+        ST.addBlocks(list, fam, 'ha cargado el plan «' + p.titulo + '» (' + list.length + ' paradas)');
+        ST.setUi({ view: 'programa', day: day });
+        toast('Cargado en el ' + d.corto + ': ' + list.length + ' paradas');
+      };
+    });
+  }
+
+  /* ---------- ENLACE entre un plan común y uno de familia ---------- */
+  // Si el día tiene un plan común de media jornada y, en la otra media, un plan de una
+  // familia (la mía o la otra), devuelve el aviso para enlazarlos y dónde va en el programa.
+  function planPorId(id) { return (window.PLANES || []).filter(function (p) { return p.id === id; })[0]; }
+  function enlaceDia(day, fam) {
+    var bl = ST.blocks().filter(function (b) { return b.day === day && b.status !== 'skip' && b.origen; });
+    function cargados(test) {
+      var out = [];
+      bl.forEach(function (b) { var p = planPorId(b.origen); if (p && out.indexOf(p) < 0 && test(b, p)) out.push(p); });
+      return out;
+    }
+    var other = ST.otherFam();
+    function deFam(f) { return cargados(function (b, p) { return p.fam === f && b.who === f; }); }
+    var comunes = cargados(function (b, p) { return !p.fam && p.tipo !== 'completo' && C.covers(b.who, fam); });
+    var com = null, mio = null, suyo = null;
+    comunes.forEach(function (c) {
+      if (com) return;
+      var m = deFam(fam).filter(function (x) { return x.tipo !== c.tipo; })[0];
+      var o = deFam(other).filter(function (x) { return x.tipo !== c.tipo; })[0];
+      if (m || o) { com = c; mio = m || null; suyo = o || null; }
+    });
+    if (!com) return null;
+    function bloques(id, f) { return bl.filter(function (b) { return b.origen === id && C.covers(b.who, f); }); }
+    var bc = bloques(com.id, fam);
+    if (!bc.length) return null;
+    var bf = mio ? bloques(mio.id, fam) : [];
+    var manana = com.tipo === 'manana';
+    // último bloque de la mañana y primero de la tarde (de mi familia)
+    var bm = manana ? bc : bf, bt = manana ? bf : bc;
+    var last = bm.length ? bm.reduce(function (a, b) { return C.blockEnd(b) > C.blockEnd(a) ? b : a; }) : null;
+    var first = bt.length ? bt.reduce(function (a, b) { return C.blockStart(b) < C.blockStart(a) ? b : a; }) : null;
+    var e = (window.PLANES_ENLACES || []).filter(function (x) { return x.dia === day && x.comun === com.id; })[0];
+    var titulo, texto, lineas = [];
+    if (e) {
+      titulo = e.titulo; texto = e.texto;
+      if (mio && e.fam[mio.id]) lineas.push([fam, e.fam[mio.id]]);
+      if (suyo && e.fam[suyo.id]) lineas.push([other, e.fam[suyo.id]]);
+    }
+    if (!e || (mio && !e.fam[mio.id])) {
+      // sin enlace escrito: se calcula con el traslado estimado
+      titulo = manana ? 'Os separáis' : 'Os juntáis';
+      texto = manana ? 'La parte común termina a las ' + C.fmt(C.blockEnd(last)) + ' en ' + C.blockTitle(last) + '.'
+        : 'Punto de encuentro: ' + C.blockTitle(first) + ', a las ' + C.fmt(C.blockStart(first)) + '.';
+      lineas = [];
+      if (mio && last && first) {
+        var tr = C.travel(last, first), free = C.blockStart(first) - C.blockEnd(last);
+        var marg = free < tr.min ? ' Faltan ' + (tr.min - free) + ' min.' : '';
+        lineas.push([fam, (manana ? 'Hasta ' + C.blockTitle(first) + ' (' + C.fmt(C.blockStart(first)) + ')' : 'Desde ' + C.blockTitle(last) + ' (' + C.fmt(C.blockEnd(last)) + ')') + ': ' + modeTxt(tr) + '.' + marg]);
+      }
+      if (suyo) lineas.push([other, (manana ? 'Sigue con «' : 'Llega desde «') + suyo.titulo + '».']);
+    }
+    var html = '<div class="gap"><div class="gl"></div><div class="enlace"><div class="et">' + I.route + esc(titulo) + '</div>' +
+      (texto ? '<p>' + esc(texto) + '</p>' : '') +
+      lineas.map(function (l) { return '<div class="ef">' + whoChip(l[0]) + esc(l[1]) + '</div>'; }).join('') + '</div></div>';
+    // va delante del primer bloque de la tarde; si mi familia no tiene tarde propia, detrás de la mañana común
+    return first ? { antes: first.id, html: html } : { despues: last.id, html: html };
   }
 
   /* ---------- BANCO ---------- */

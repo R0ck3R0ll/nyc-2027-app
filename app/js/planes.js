@@ -1,6 +1,8 @@
 /* Planes conjuntos: propuestas para que las dos familias vayan juntas.
    Tipo 'completo', 'manana' o 'tarde'. Días 2–5: un único plan de día completo,
    aprobado por las dos familias (17/12/2026); si cambia algo, se modifica ese plan.
+   Día 6: plan completo común (P6), mañana y tarde comunes (M6, T6) y mañana y tarde
+   de cada familia (fam: 'A' o 'B'; salen en la pestaña «Planes de familia»).
    Las paradas tienen el mismo formato que las sugerencias (sugerencias.js):
      n    número de ficha            t  hora más temprana de inicio
      d    duración (si no, la de la ficha)
@@ -79,5 +81,102 @@ window.PLANES = [
       { libre: 'paseo', t: '19:20', d: 40, titulo: 'A pie por el West Village hasta John\'s', nota: 'Por Bleecker St (ficha «Greenwich Village y West Village»)' },
       { n: 71, t: '20:00', d: 60, nota: 'Cena (no reserva)' }
     ]
+  },
+
+  /* ---------- Día 6 · miércoles 6 de enero ---------- */
+  {
+    id: 'P6', dia: 6, tipo: 'completo', titulo: 'Puente de Brooklyn, Historia Natural y teleférico de noche', zona: 'Lower East Side · DUMBO · Upper West Side · Roosevelt Island · Koreatown',
+    resumen: 'Desayuno en Russ & Daughters, el puente de Brooklyn hasta DUMBO, perrito en Gray\'s Papaya y galleta de Levain, el Museo de Historia Natural, el teleférico de noche y cena coreana.',
+    paradas: [
+      { n: 70, t: '09:00', d: 50, nota: 'Desayuno en la cafetería (127 Orchard St). Salida del hotel hacia las 8:25 (metro F hasta Delancey St–Essex St). Sin reserva' },
+      { n: 11, t: '10:10', d: 135, nota: 'De Manhattan a Brooklyn (metro J de Essex St a Chambers St); foto en Washington St y Brooklyn Bridge Park' },
+      { n: 91, t: '13:00', d: 20, nota: 'Comida al vuelo (metro 2/3 de Clark St a 72 St; el puesto está a la salida)' },
+      { n: 68, t: '13:25', d: 15, nota: 'Galleta de postre, a dos manzanas' },
+      { n: 18, t: '13:50', d: 210, nota: 'Entrada con fecha, por el Gilder Center (Columbus Ave). Cierra a las 17:30' },
+      { n: 16, t: '17:45', d: 90, nota: 'De noche: metro hasta Roosevelt Island, paseo por la orilla oeste y vuelta en teleférico a la calle 59 (tarifa de metro, OMNY)' },
+      { n: 92, t: '20:00', d: 75, alt: [88], nota: 'Cena (reservar para 7 por teléfono). Metro N/R/W de Lexington Av/59 St a 34 St–Herald Sq; paseo por la calle 32 con el Empire iluminado' }
+    ]
+  },
+  {
+    id: 'M6', dia: 6, tipo: 'manana', titulo: 'Chelsea y Union Square', zona: 'Chelsea · Union Square · Nolita',
+    resumen: 'Desayuno en Chelsea Market, Little Island y las galerías de Chelsea, la librería Strand, Flight Club y porción de pizza en Prince Street.',
+    paradas: [
+      { n: 77, t: '09:00', d: 45, nota: 'Desayuno en el mercado (panaderías y café)' },
+      { n: 51, t: '09:50', d: 90, nota: 'Little Island y galerías de las calles 22–24 (abren a las 10:00)' },
+      { n: 58, t: '11:40', nota: 'Metro L de 8 Av a Union Sq' },
+      { n: 59, t: '12:30', nota: 'Zapatillas de colección, al lado' },
+      { n: 66, t: '13:15', nota: 'Comida al vuelo: porción cuadrada de pepperoni (metro R/W hasta Prince St)' }
+    ]
+  },
+  {
+    id: 'T6', dia: 6, tipo: 'tarde', titulo: 'Williamsburg y DUMBO de noche', zona: 'Williamsburg · DUMBO',
+    resumen: 'Bedford Ave y sus murales, Domino Park al atardecer con el skyline, tiendas vintage, el ferry hasta DUMBO y cena en Time Out Market con el puente iluminado.',
+    paradas: [
+      { n: 53, t: '15:00', d: 120, nota: 'Bedford Ave, murales y Domino Park al atardecer (16:44) con el skyline y el puente de Williamsburg' },
+      { n: 62, t: '17:05', d: 100, nota: 'Tiendas abiertas hasta las 19:00–20:00 (Artists & Fleas, solo fin de semana)' },
+      { n: 78, t: '19:30', d: 75, alt: [72], nota: 'Cena. NYC Ferry de North Williamsburg a DUMBO (~10 min; desde las 19:00, cada 35–40 min); azotea con el puente iluminado. Vuelta: metro F desde York St' }
+    ]
+  },
+  {
+    id: 'M6-A', fam: 'A', dia: 6, tipo: 'manana', titulo: 'DUMBO y el puente hacia Manhattan', zona: 'Lower East Side · DUMBO · World Trade Center · Bowery',
+    resumen: 'Desayuno en Russ & Daughters, DUMBO y el puente de Brooklyn hacia Manhattan con el skyline de frente, Century 21 y comida en Bao Noodle House.',
+    paradas: [
+      { n: 70, t: '09:00', d: 50, nota: 'Desayuno en la cafetería (127 Orchard St)' },
+      { n: 11, t: '10:10', d: 130, nota: 'Metro F de Delancey St a York St (2 paradas): DUMBO primero y el puente hacia Manhattan con el skyline de frente' },
+      { n: 85, t: '12:35', d: 45, nota: 'A unos 15 min a pie del final del puente, frente al World Trade Center' },
+      { n: 72, t: '13:45', nota: 'Comida (metro J de Fulton St a Bowery, 3 paradas)' }
+    ]
+  },
+  {
+    id: 'T6-A', fam: 'A', dia: 6, tipo: 'tarde', titulo: 'Historia Natural y teleférico', zona: 'Upper West Side · Roosevelt Island · Koreatown',
+    resumen: 'El Museo de Historia Natural hasta el cierre, el teleférico de Roosevelt Island de noche y cena coreana.',
+    paradas: [
+      { n: 18, t: '14:15', d: 185, nota: 'Entrada con fecha, por el Gilder Center (Columbus Ave). Cierra a las 17:30' },
+      { n: 16, t: '17:45', d: 90, nota: 'De noche: metro hasta Roosevelt Island y vuelta en teleférico a la calle 59 (tarifa de metro, OMNY)' },
+      { n: 92, t: '20:00', d: 75, alt: [88], nota: 'Cena (reservar por teléfono)' }
+    ]
+  },
+  {
+    id: 'M6-B', fam: 'B', dia: 6, tipo: 'manana', titulo: 'ONU y The Morgan', zona: 'Midtown East · Murray Hill · Koreatown',
+    resumen: 'Desayuno de camino, visita guiada a la ONU, la biblioteca de J. P. Morgan y comida coreana.',
+    paradas: [
+      { libre: 'comida', t: '09:00', d: 40, titulo: 'Desayuno de camino', nota: 'Grand Central, planta inferior' },
+      { n: 45, t: '09:45', nota: 'Visita guiada; control de seguridad 30 min antes. Registro previo con foto de cada visitante' },
+      { n: 80, t: '11:30', d: 85, nota: '20 min a pie' },
+      { n: 92, t: '13:10', d: 60, alt: [76], nota: 'Comida (lunes a jueves, servicio de mediodía hasta las 14:30)' }
+    ]
+  },
+  {
+    id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid y Edge', zona: 'Hell\'s Kitchen · Hudson Yards · Bowery',
+    resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer y cena en Bao Noodle House.',
+    paradas: [
+      { n: 21, t: '14:30', d: 110, nota: 'Última entrada a las 16:00' },
+      { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44; después, tiendas de Hudson Yards (hasta las 20:00)' },
+      { n: 72, t: '19:30', nota: 'Cena (metro A/C/E de 34 St a Canal St)' }
+    ]
+  }
+];
+
+/* Enlaces entre un plan común de media jornada y el plan de cada familia del mismo día.
+   Salen en el programa, entre las dos partes del día, cuando una familia tiene cargados
+   el plan común y uno suyo. texto: para las dos familias; fam: para la familia que tiene
+   ese plan cargado (también se le enseña a la otra familia si ella lo tiene cargado).
+   Sin enlace escrito, la app calcula uno con el traslado estimado. */
+window.PLANES_ENLACES = [
+  {
+    dia: 6, comun: 'M6', titulo: 'Os separáis después de comer',
+    texto: 'Cada familia sale por su cuenta desde Prince Street Pizza (Nolita), hacia las 13:45.',
+    fam: {
+      'T6-A': 'A pie hasta Broadway–Lafayette St (3 min) y metro B hasta 81 St–Museum of Natural History (8 paradas; el D no para en la 81). Unos 30 min en total: entrada al museo a las 14:15.',
+      'T6-B': 'A pie hasta Spring St (13 min), metro C o E hasta 50 St (6 paradas) y 15 min a pie hasta el muelle 86 (calle 46 con la 12th Ave). Unos 45 min: llegada al Intrepid hacia las 14:30 (última entrada a las 16:00). En taxi, unos 25 min.'
+    }
+  },
+  {
+    dia: 6, comun: 'T6', titulo: 'Os juntáis para la tarde',
+    texto: 'Punto de encuentro: estación Marcy Av (metro J/M, Williamsburg), a las 15:00. Las líneas de las dos familias paran ahí; Domino Park queda a 10 min a pie.',
+    fam: {
+      'M6-A': 'Al salir de Bao Noodle House (14:35): a pie hasta Bowery (4 min) y metro J dirección Jamaica Center hasta Marcy Av (2 paradas). Llegada hacia las 14:55, con poco margen; si la comida empieza a las 13:30, sobra tiempo.',
+      'M6-B': 'Al salir de Cho Dang Gol (14:10): a pie hasta 34 St–Herald Sq (2 min) y metro M dirección Middle Village–Metropolitan Av hasta Marcy Av (6 paradas). Llegada hacia las 14:40.'
+    }
   }
 ];
