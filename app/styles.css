@@ -327,3 +327,12 @@ nav.tabs button { flex: 1 1 0; min-width: 0; }
 .ck-add { display: flex; gap: 8px; margin-top: 10px; }
 .ck-add input { flex: 1; }
 nav.tabs.six button { font-size: 10px; letter-spacing: -.01em; }
+/* alternativas */
+.links.alts { flex-direction: column; align-items: stretch; }
+.links.alts button { border-radius: 12px; justify-content: flex-start; text-align: left; }
+.links .altm { margin-left: auto; font-weight: 400; color: var(--muted, #777); white-space: nowrap; font-size: 12px; }
+.altrow { display: flex; gap: 8px; align-items: center; }
+.altrow .btn svg { width: 15px; height: 15px; }
+.bcard .acts { gap: 4px; }
+.bcard .acts .btn { min-width: 0; padding: 7px 3px; font-size: 12.5px; gap: 3px; white-space: nowrap; }
+.bcard .acts .btn svg { width: 13px; height: 13px; flex-shrink: 0; }

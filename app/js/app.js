@@ -34,6 +34,7 @@
     walk: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13" cy="4" r="2"/><path d="M10 22l2-7-3-3 1-5 4 3 3 1M9 12l-2 3"/></svg>',
     train: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="14" rx="3"/><path d="M5 11h14M8 21l2-4M16 21l-2-4"/><circle cx="9" cy="14" r=".5"/><circle cx="15" cy="14" r=".5"/></svg>',
     bus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M7 21v-3M17 21v-3"/></svg>',
+    swap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
     check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12l5 5L20 6"/></svg>',
     plus: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>',
     doc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/></svg>',
@@ -342,15 +343,44 @@
     html += '</div><div class="acts">';
     if (f) html += '<a class="btn maps small" target="_blank" rel="noopener" href="' + C.mapsDir(f) + '" data-stop>' + I.nav + ' Ir</a>';
     if (f) html += '<button class="btn ghost small" data-ficha="' + f.num + '" data-stop>' + I.doc + ' Ficha</button>';
+    if (f && f.categoria !== 'Broadway' && b.type !== 'fixed' && b.status !== 'done' && ST.canEdit(b)) html += '<button class="btn ghost small" data-cambiar="' + b.id + '" data-stop>' + I.swap + ' Cambiar</button>';
     if (b.type !== 'fixed' && ST.canEdit(b)) html += '<button class="btn ghost small" data-done="' + b.id + '" data-stop>' + (b.status === 'done' ? 'Deshacer' : I.check + ' Hecho') + '</button>';
     html += '</div></div></div>';
     return html;
   }
 
   // Alternativas para sustituir una parada cargada de un plan o una sugerencia: las que no están ya hechas o programadas
+  // + alternativas de la ficha (cerca y de duración parecida) que estén abiertas a esa hora ese día
   function subsFor(b) {
-    var st = C.placeState(ST.blocks(), myFam());
-    return (b.alt || []).filter(function (x) { return C.ficha(x) && !st[x]; });
+    var st = C.placeState(ST.blocks(), myFam()), seen = {};
+    var list = (b.alt || []).concat(C.alternativas(b.n).map(function (a) { return a.n; }));
+    return list.filter(function (x) {
+      var g = C.ficha(x);
+      if (!g || st[x] || seen[x] || x === b.n) return false;
+      seen[x] = 1;
+      return !C.fitsHours(g, b.day, C.toMin(b.start), g.plan.dur);
+    });
+  }
+  function substitute(b, n) {
+    var g = C.ficha(n);
+    var nb = Object.assign({}, b, { n: n, dur: g.plan.dur, note: '', booking: null,
+      alt: [b.n].concat((b.alt || []).filter(function (y) { return y !== n; })) });
+    if (b.who === 'all') setTimeout(function () { askScope('¿Sustituir por «' + g.nombre + '» para todo el grupo o solo para tu familia?', function (sc) { ST.updateBlock(b, nb, sc); toast('Sustituido por ' + g.nombre); }); }, 30);
+    else { ST.updateBlock(b, nb, 'all'); toast('Sustituido por ' + g.nombre); }
+  }
+  function openCambiar(id) {
+    var b = S.blocks[id];
+    if (!b || !ST.canEdit(b)) return;
+    var f = C.ficha(b.n), subs = subsFor(b);
+    var html = '<div class="kicker">' + bullet(f) + esc(f.nombre) + ' · ' + DIAS[b.day - 1].corto + ' ' + esc(b.start) + '</div>';
+    html += subs.length ? '<div class="list">' + subs.map(function (x) {
+      var g = C.ficha(x), tr = C.travel({ n: b.n }, { n: x });
+      return '<div class="card pad altrow"><div style="flex:1;min-width:0"><div class="bt">' + bullet(g) + esc(g.nombre) + '</div><div class="small muted">' + esc(g.zona) + ' · ' + C.durTxt(g.plan.dur) + ' · ' + modeTxt(tr) + ' desde ' + esc(f.nombre) + '</div></div>' +
+        '<button class="btn ghost small" data-ficha="' + x + '">' + I.doc + '</button><button class="btn yellow small" data-sub="' + x + '">Cambiar</button></div>';
+    }).join('') + '</div>' : '<p class="muted">No hay alternativas cercanas abiertas a esa hora.</p>';
+    openSheet('Cambiar por…', html, function (el) {
+      el.querySelectorAll('[data-sub]').forEach(function (x) { x.onclick = function () { closeSheet(); substitute(b, +x.dataset.sub); }; });
+    });
   }
 
   /* editor de bloque */
@@ -403,14 +433,7 @@
         else { ST.updateBlock(b, nb, 'all'); toast('Guardado'); }
       };
       el.querySelectorAll('[data-sub]').forEach(function (x) {
-        x.onclick = function () {
-          var n = +x.dataset.sub, g = C.ficha(n);
-          var nb = Object.assign({}, b, { n: n, dur: g.plan.dur, note: '', booking: null,
-            alt: [b.n].concat((b.alt || []).filter(function (y) { return y !== n; })) });
-          closeSheet();
-          if (b.who === 'all') setTimeout(function () { askScope('¿Sustituir por «' + g.nombre + '» para todo el grupo o solo para tu familia?', function (sc) { ST.updateBlock(b, nb, sc); toast('Sustituido por ' + g.nombre); }); }, 30);
-          else { ST.updateBlock(b, nb, 'all'); toast('Sustituido por ' + g.nombre); }
-        };
+        x.onclick = function () { closeSheet(); substitute(b, +x.dataset.sub); };
       });
       $('#eb-del', el).onclick = function () {
         closeSheet();
@@ -656,7 +679,9 @@
         '<div class="vals"><div class="pos"><h4>A favor</h4><ul>' + v.pos.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div><div class="neg"><h4>En contra</h4><ul>' + v.neg.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div></div>';
     }
     if (f.combina && f.combina.length) h += '<div class="fsec"><h3>Combina con</h3><div class="links">' + f.combina.map(function (x) { var g = C.ficha(x); return g ? '<button data-ficha="' + x + '">' + bullet(g) + esc(g.nombre) + '</button>' : ''; }).join('') + '</div></div>';
-    if (f.excluye && f.excluye.length) h += '<div class="fsec"><h3>Excluyente con</h3><div class="links">' + f.excluye.map(function (x) { var g = C.ficha(x); return g ? '<button data-ficha="' + x + '">' + bullet(g) + esc(g.nombre) + '</button>' : ''; }).join('') + '</div>' + (f.excluye_nota ? '<p class="small muted">' + esc(f.excluye_nota) + '</p>' : '') + '</div>';
+    var alts = C.alternativas(f.num);
+    if (alts.length) h += '<div class="fsec"><h3>Alternativas</h3><div class="links alts">' + alts.map(function (a) { var g = C.ficha(a.n); return '<button data-ficha="' + a.n + '">' + bullet(g) + esc(g.nombre) + '<small class="altm">' + modeTxt(a.tr) + (f.categoria === 'Restauración' ? '' : ' · ' + C.durTxt(g.plan.dur)) + '</small></button>'; }).join('') + '</div>' +
+      '<p class="small muted">' + (f.categoria === 'Restauración' ? 'Restaurantes a menos de 1,5 km.' : 'A menos de 1,5 km y con una duración parecida: sirven para sustituirlo en un plan.') + '</p></div>';
     if (f.fotos && f.fotos.gal && f.fotos.gal.length) {
       h += '<div class="fsec"><h3>Galería</h3><div class="gal">' + f.fotos.gal.map(function (g) {
         var c = cr[g[0]];
@@ -1111,6 +1136,7 @@
     if ((x = t.closest('[data-ficha]'))) { ev.preventDefault(); openFicha(+x.getAttribute('data-ficha')); return; }
     if ((x = t.closest('[data-add]'))) { addPlace(+x.getAttribute('data-add')); return; }
     if ((x = t.closest('[data-ack]'))) { ST.ack(x.getAttribute('data-ack').split(',')); return; }
+    if ((x = t.closest('[data-cambiar]'))) { openCambiar(x.getAttribute('data-cambiar')); return; }
     if ((x = t.closest('[data-done]'))) {
       var b = S.blocks[x.getAttribute('data-done')];
       if (b && ST.canEdit(b)) {

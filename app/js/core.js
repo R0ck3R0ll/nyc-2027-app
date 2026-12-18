@@ -453,6 +453,25 @@
     var u = f.ubicacion;
     return 'https://www.google.com/maps/search/?api=1&query=' + q(u.nombre + ', ' + u.direccion);
   }
+  /* ---------- alternativas (criterio de Carlo, 18/12/2026) ----------
+     Hasta 1,5 km. Restaurantes: solo otros restaurantes, por ubicación.
+     Resto: cualquier categoría salvo Restauración y Broadway, duración ±50 % (mínimo ±30 min). Máximo 5. */
+  var ALT_KM = 1.5, ALT_MAX = 5;
+  function alternativas(n) {
+    var f = BYNUM[n];
+    if (!f || f.categoria === 'Broadway' || !f.ubicacion || f.ubicacion.lat == null) return [];
+    var rest = f.categoria === 'Restauración';
+    var tol = Math.max(30, f.plan.dur * 0.5);
+    return FICHAS.filter(function (g) {
+      if (g === f || g.categoria === 'Broadway' || !g.ubicacion || g.ubicacion.lat == null) return false;
+      if ((g.categoria === 'Restauración') !== rest) return false;
+      return rest || Math.abs(g.plan.dur - f.plan.dur) <= tol;
+    }).map(function (g) { return { n: g.num, km: km(f.ubicacion, g.ubicacion) }; })
+      .filter(function (x) { return x.km <= ALT_KM; })
+      .sort(function (a, b) { return a.km - b.km; })
+      .slice(0, ALT_MAX)
+      .map(function (x) { x.tr = travel({ n: n }, { n: x.n }); return x; });
+  }
   function mapsRuta(points) {
     // desde la ubicación actual, por todas las paradas
     return 'https://www.google.com/maps/dir//' + points.map(function (p) { return p.lat + ',' + p.lng; }).join('/');
@@ -466,7 +485,7 @@
     sortBlocks: sortBlocks, lineBlocks: lineBlocks, placeState: placeState, analyzeDay: analyzeDay,
     suggestStart: suggestStart, generate: generate, suggestionsFor: suggestionsFor,
     nowOptions: nowOptions, mealNow: mealNow, nyNow: nyNow,
-    mapsDir: mapsDir, mapsVer: mapsVer, mapsRuta: mapsRuta
+    mapsDir: mapsDir, mapsVer: mapsVer, mapsRuta: mapsRuta, alternativas: alternativas
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
   else root.CORE = CORE;
