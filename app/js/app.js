@@ -410,7 +410,7 @@
     html += '<p class="small muted" style="margin:10px 0 0">' + (b.who === 'all' ? 'Plan de todo el grupo' : 'Plan solo de tu familia') + (b.by ? ' · último cambio: ' + esc(b.by) : '') + '</p>';
     if (b.who !== 'all') html += '<label class="toggle"><input type="checkbox" id="eb-share"> Pasarlo a todo el grupo</label>';
     if (b.type !== 'fixed') html += '<label class="f">Estado</label><div class="seg" id="eb-st">' + [['plan', 'Pendiente'], ['done', 'Hecho']].map(function (x) { return '<button data-s="' + x[0] + '" class="' + ((b.status || 'plan') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
-    if (f && f.reserva && f.reserva.tipo !== 'no' || (b.booking && b.booking.ok)) {
+    if (f && f.reserva && f.reserva.tipo !== 'no' && !C.extFor(f, C.blockDur(b)) || (b.booking && b.booking.ok)) {
       var bk = b.booking || {};
       html += '<label class="toggle" style="margin-top:14px"><input type="checkbox" id="eb-ok" ' + (bk.ok ? 'checked' : '') + '> Reservado</label>' +
         '<input type="text" id="eb-info" placeholder="Datos de la reserva: hora, localizador, butacas…" value="' + esc(bk.info || '') + '">';
@@ -1092,7 +1092,7 @@
     var need = [];
     ST.blocks().forEach(function (b) {
       var f = b.n != null && C.ficha(b.n);
-      if (!f || !f.reserva || f.reserva.tipo === 'no' || b.status === 'skip') return;
+      if (!f || !f.reserva || f.reserva.tipo === 'no' || b.status === 'skip' || C.extFor(f, C.blockDur(b))) return;
       need.push({ b: b, f: f });
     });
     need.sort(function (x, y) { return x.b.day - y.b.day || C.blockStart(x.b) - C.blockStart(y.b); });

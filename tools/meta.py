@@ -50,7 +50,9 @@ META = {
     11: dict(dur=150, h="00:00-24:00"),
     12: dict(dur=120, h=ov("09:00-19:00", {5: "08:00-20:00"}), last="17:30",
              notas={5: "Martes: el museo cierra; solo el Memorial exterior (30 min)",
-                    4: "Lunes: museo gratis de 17:30 a 19:00 (entradas online ese día a las 7:00)"}),
+                    4: "Lunes: museo gratis de 17:30 a 19:00 (entradas online ese día a las 7:00)"},
+             # visita de hasta 45 min = solo el Memorial exterior (gratis, sin reserva, 8:00–20:00)
+             ext=dict(h="08:00-20:00", max=45, nota="Solo el Memorial exterior: gratis y sin reserva (todos los días 8:00–20:00)")),
     13: dict(dur=75,  h="00:00-24:00"),
     14: dict(dur=45,  h="11:00-21:00", notas={"*": "Vessel: cerrado de 17:00 a 19:00"}),
     15: dict(dur=105, h="07:00-20:00", luz=True),

@@ -120,11 +120,12 @@ window.PLANES = [
   },
   {
     id: 'M6-A', fam: 'A', dia: 6, tipo: 'manana', titulo: 'DUMBO y el puente hacia Manhattan', zona: 'Lower East Side · DUMBO · World Trade Center · Bowery',
-    resumen: 'Desayuno en Russ & Daughters, DUMBO y el puente de Brooklyn hacia Manhattan con el skyline de frente, Century 21 y comida en Bao Noodle House.',
+    resumen: 'Desayuno en Russ & Daughters, DUMBO y el puente de Brooklyn hacia Manhattan con el skyline de frente, el Memorial del 11-S, Century 21 y comida en Bao Noodle House.',
     paradas: [
       { n: 70, t: '09:00', d: 50, nota: 'Desayuno en la cafetería (127 Orchard St)' },
-      { n: 11, t: '10:10', d: 130, nota: 'Metro F de Delancey St a York St (2 paradas): DUMBO primero y el puente hacia Manhattan con el skyline de frente' },
-      { n: 85, t: '12:35', d: 45, nota: 'A unos 15 min a pie del final del puente, frente al World Trade Center' },
+      { n: 11, t: '10:10', d: 105, nota: 'Metro F de Delancey St a York St (2 paradas): DUMBO primero y el puente hacia Manhattan con el skyline de frente' },
+      { n: 12, t: '12:10', d: 30, nota: 'Solo el Memorial exterior (las dos piscinas): gratis y sin reserva. A unos 15 min a pie del final del puente' },
+      { n: 85, t: '12:45', d: 45, nota: 'Enfrente del Memorial, en Cortlandt St' },
       { n: 72, t: '13:45', nota: 'Comida (metro J de Fulton St a Bowery, 3 paradas)' }
     ]
   },
@@ -148,12 +149,13 @@ window.PLANES = [
     ]
   },
   {
-    id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid y Edge', zona: 'Hell\'s Kitchen · Hudson Yards · Bowery',
-    resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer y cena en Bao Noodle House.',
+    id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid, Edge y Memorial del 11-S', zona: 'Hell\'s Kitchen · Hudson Yards · World Trade Center · Bowery',
+    resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer, el Memorial del 11-S de noche y cena en Bao Noodle House.',
     paradas: [
       { n: 21, t: '14:30', d: 110, nota: 'Última entrada a las 16:00' },
-      { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44; después, tiendas de Hudson Yards (hasta las 20:00)' },
-      { n: 72, t: '19:30', nota: 'Cena (metro A/C/E de 34 St a Canal St)' }
+      { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44' },
+      { n: 12, t: '18:30', d: 30, nota: 'Solo el Memorial exterior, de noche e iluminado: gratis y sin reserva (abre hasta las 20:00). Metro E de 34 St–Penn Station a World Trade Center' },
+      { n: 72, t: '19:30', nota: 'Cena (metro J de Fulton St a Bowery, 3 paradas)' }
     ]
   }
 ];

@@ -32,7 +32,7 @@ def main(fotos=False):
             plan["fun"] = {str(k): v for k, v in m["fun"].items()}
         else:
             plan["h"] = norm_hours(m.get("h"))
-        for k in ("last", "meal", "luz", "franja", "viaje"):
+        for k in ("last", "meal", "luz", "franja", "viaje", "ext"):
             if k in m:
                 plan[k] = m[k]
         if "notas" in m:

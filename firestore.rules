@@ -32,7 +32,9 @@ service cloud.firestore {
           && request.resource.data.day is int && request.resource.data.day >= 1 && request.resource.data.day <= 7
           && request.resource.data.start is string && request.resource.data.start.size() <= 5
           && request.resource.data.who in ['all', 'A', 'B']
-          && request.resource.data.keys().hasOnly(['id', 'day', 'start', 'dur', 'who', 'type', 'n', 'title', 'note', 'status', 'fixed', 'place', 'booking', 'by', 'at']);
+          && request.resource.data.keys().hasOnly(['id', 'day', 'start', 'dur', 'who', 'type', 'n', 'title', 'note', 'status', 'fixed', 'place', 'booking', 'by', 'at', 'alt', 'origen'])
+          && (!('origen' in request.resource.data) || (request.resource.data.origen is string && request.resource.data.origen.size() <= 20))
+          && (!('alt' in request.resource.data) || (request.resource.data.alt is list && request.resource.data.alt.size() <= 10));
         allow delete: if signedIn() && tripAfter(t);
       }
       // Un nombre de la lista solo puede estar en un móvil. Se reserva si está libre (o liberado);

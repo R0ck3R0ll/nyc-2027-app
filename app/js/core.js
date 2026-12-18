@@ -133,6 +133,23 @@
     if (h.open === 0 && h.close >= 1440) return 'Abierto siempre';
     return fmt(h.open) + '–' + fmt(h.close) + (h.last ? ' (última entrada ' + fmt(h.last) + ')' : '');
   }
+  // Visita corta a la parte exterior y gratuita de un lugar (p. ej. el Memorial del 11-S sin el museo).
+  // La ficha la describe en plan.ext = { h, max, nota }: un bloque de hasta ext.max min usa ese horario
+  // todos los días y no requiere reserva.
+  function extFor(f, dur) {
+    var x = f && f.plan && f.plan.ext;
+    return x && dur != null && dur <= x.max ? x : null;
+  }
+  function fichaVisita(f, dur) {
+    var x = extFor(f, dur);
+    if (!x) return f;
+    var h = {};
+    for (var d = 1; d <= 7; d++) h[String(d)] = x.h;
+    return Object.assign({}, f, {
+      plan: Object.assign({}, f.plan, { h: h, last: null }),
+      reserva: { tipo: 'no', dias: null, efectiva: null, nota: x.nota || '', enlaces: [] }
+    });
+  }
   // ¿Se puede hacer de start a start+dur? Devuelve null o el motivo
   function fitsHours(f, day, start, dur) {
     if (f.plan.fun) {
@@ -213,15 +230,16 @@
         else if (free < tr.min) add(b, 'error', 'No da tiempo: desde «' + blockTitle(prev) + '» hay ≈' + tr.min + ' min (' + (tr.modo === 'pie' ? 'a pie' : 'en metro') + ') y solo quedan ' + free);
       }
       if (f) {
-        var why = fitsHours(f, day, s, d);
+        var fv = fichaVisita(f, d);
+        var why = fitsHours(fv, day, s, d);
         if (why) add(b, f.plan.fun || /Cerrado|función/.test(why) ? 'error' : 'warn', why);
         if (f.plan.luz && e > TRIP.atardecer + 10) add(b, 'warn', 'Mejor con luz: oscurece hacia las 16:40');
         var nd = notaDia(f, day);
         if (nd) add(b, 'info', nd);
-        if (f.reserva && f.reserva.dias && f.reserva.dias.indexOf(day) < 0)
-          add(b, 'warn', 'Este día no está entre los reservables (' + f.reserva.dias.map(function (x) { return TRIP.dias[x - 1].corto; }).join(', ') + ')');
-        if (f.reserva && f.reserva.tipo && f.reserva.tipo !== 'no' && !(b.booking && b.booking.ok))
-          add(b, 'info', 'Requiere reserva' + (f.reserva.nota ? ': ' + f.reserva.nota : ''), { reserva: true });
+        if (fv.reserva && fv.reserva.dias && fv.reserva.dias.indexOf(day) < 0)
+          add(b, 'warn', 'Este día no está entre los reservables (' + fv.reserva.dias.map(function (x) { return TRIP.dias[x - 1].corto; }).join(', ') + ')');
+        if (fv.reserva && fv.reserva.tipo && fv.reserva.tipo !== 'no' && !(b.booking && b.booking.ok))
+          add(b, 'info', 'Requiere reserva' + (fv.reserva.nota ? ': ' + fv.reserva.nota : ''), { reserva: true });
         // excluyentes
         (f.excluye || []).forEach(function (x) {
           all.forEach(function (o) {
@@ -321,6 +339,7 @@
         }
         var item = n != null ? { n: n } : { libre: sp.libre };
         var dur = sp.d || (f ? f.plan.dur : 60);
+        var fv = f ? fichaVisita(f, dur) : null;
         var t0 = Math.max(toMin(sp.t), TRIP.sugMin);
         var from = prev || lastObstBefore(t0) || { place: 'hotel' };
         var tr = travel(from, item).min;
@@ -330,7 +349,7 @@
         var tries = 0, ok = false;
         while (tries++ < 6) {
           if (f && !f.plan.fun) {
-            var h = hoursOn(f, day);
+            var h = hoursOn(fv, day);
             if (h.closed) { why = 'cerrado ese día'; break; }
             if (s < h.open) { if (h.open - s > 40) { why = 'abre a las ' + fmt(h.open); break; } s = h.open; }
           }
@@ -346,7 +365,7 @@
           obst.forEach(function (o) { if (!next && blockStart(o) >= e) next = o; });
           if (next && e + travel(item, next).min > blockStart(next)) { s = roundUp(blockEnd(next) + travel(next, item).min); from = next; continue; }
           if (f) {
-            var w = fitsHours(f, day, s, dur);
+            var w = fitsHours(fv, day, s, dur);
             if (w) { why = w.toLowerCase(); break; }
           }
           if (e > TRIP.sugMax) { why = 'no cabe antes de las 23:00'; break; }
@@ -480,7 +499,7 @@
   var CORE = {
     TRIP: TRIP, nameKey: nameKey, persona: persona, toMin: toMin, fmt: fmt, durTxt: durTxt, roundUp: roundUp,
     setFichas: setFichas, ficha: ficha, locOf: locOf, km: km, travel: travel,
-    hoursOn: hoursOn, hoursTxt: hoursTxt, funciones: funciones, notaDia: notaDia, fitsHours: fitsHours,
+    hoursOn: hoursOn, hoursTxt: hoursTxt, funciones: funciones, notaDia: notaDia, fitsHours: fitsHours, extFor: extFor, fichaVisita: fichaVisita,
     isImp: isImp, covers: covers, blockStart: blockStart, blockEnd: blockEnd, blockDur: blockDur, blockTitle: blockTitle,
     sortBlocks: sortBlocks, lineBlocks: lineBlocks, placeState: placeState, analyzeDay: analyzeDay,
     suggestStart: suggestStart, generate: generate, suggestionsFor: suggestionsFor,
