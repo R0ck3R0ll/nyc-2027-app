@@ -78,10 +78,12 @@ window.SYNC_API = API;
 
 // Viajes creados antes del 20/12: los fijos del día 7 (check-out y salida) pasan a ser solo de la
 // familia A, porque la familia B se queda un día más.
+// 20/12: el check-out del día 7 se hace al salir por la mañana (antes estaba a las 11:45).
 function migrarFijos(blocks) {
   C.TRIP.fijos.forEach(f => {
     const b = blocks[f.id];
     if (b && f.who !== 'all' && b.who === 'all') setDoc(doc(db, 'trips', tid, 'blocks', f.id), { who: f.who }, { merge: true }).catch(err);
+    if (b && f.id === 'fx-checkout' && b.start === '11:45') setDoc(doc(db, 'trips', tid, 'blocks', f.id), { start: f.start, note: f.note }, { merge: true }).catch(err);
   });
 }
 

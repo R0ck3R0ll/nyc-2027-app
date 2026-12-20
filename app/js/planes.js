@@ -3,6 +3,8 @@
    aprobado por las dos familias (17/12/2026); si cambia algo, se modifica ese plan.
    Día 6: plan completo común (P6), mañana y tarde comunes (M6, T6) y mañana y tarde
    de cada familia (fam: 'A' o 'B'; salen en la pestaña «Planes de familia»).
+   Día 7: dos planes comunes (P7-A y P7-B) que terminan hacia las 17:00 en el hotel
+   (la familia A sale al aeropuerto a las 18:00; el check-out se hace al salir por la mañana).
    Las paradas tienen el mismo formato que las sugerencias (sugerencias.js):
      n    número de ficha            t  hora más temprana de inicio
      d    duración (si no, la de la ficha)
@@ -156,6 +158,31 @@ window.PLANES = [
       { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44' },
       { n: 12, t: '18:30', d: 30, nota: 'Solo el Memorial exterior, de noche e iluminado: gratis y sin reserva (abre hasta las 20:00). Metro E de 34 St–Penn Station a World Trade Center' },
       { n: 72, t: '19:30', nota: 'Cena (metro J de Fulton St a Bowery, 3 paradas)' }
+    ]
+  },
+
+  /* ---------- Día 7 · jueves 7 de enero ---------- */
+  {
+    id: 'P7-A', dia: 7, tipo: 'completo', titulo: 'The Met, Harlem y la 5th Avenue', zona: 'Central Park South · Upper East Side · Harlem · 5th Ave',
+    resumen: 'Desayuno en Sarabeth\'s junto a Central Park, The Met por la mañana, comida soul food en Sylvia\'s, paseo por la calle 125 de Harlem y últimas compras en la 5th Avenue. Vuelta al hotel hacia las 17:00.',
+    paradas: [
+      { libre: 'comida', t: '09:00', d: 50, titulo: 'Desayuno en Sarabeth\'s Central Park South', nota: '40 Central Park South (entre la 5th y la 6th Ave), a 15 min a pie del hotel. Desayuno desde las 8:00: tortitas, torrijas (French toast) y huevos; ~$30 por persona. Se puede reservar (OpenTable)' },
+      { n: 17, t: '10:15', d: 165, nota: 'Entrada con fecha. Bus M1–M4 por Madison Ave hasta la calle 82, o a pie por Central Park (unos 25 min)' },
+      { libre: 'comida', t: '13:30', d: 60, titulo: 'Comida en Sylvia\'s (Harlem)', nota: 'Soul food desde 1962: pollo frito, costillas, mac & cheese y waffles. 328 Malcolm X Blvd (Lenox Ave), entre las calles 126 y 127; jueves de 11:00 a 22:00. Desde The Met: metro 4/5/6 de 86 St a 125 St y 10 min a pie' },
+      { n: 52, t: '14:30', d: 60, nota: 'Calle 125: el Apollo Theater y el ambiente de la avenida' },
+      { libre: 'paseo', t: '15:55', d: 45, titulo: 'Compras por la 5th Avenue', nota: 'Metro B/D de 125 St a 47–50 Sts–Rockefeller Center (unos 15 min). De la calle 49 a la 57 por la 5th Ave; el hotel queda a 15 min a pie' }
+    ]
+  },
+  {
+    id: 'P7-B', dia: 7, tipo: 'completo', titulo: 'Estudios de la NBC, Herald Square y la calle 45', zona: 'Rockefeller Center · Herald Square · Times Square',
+    resumen: 'Desayuno en Magnolia Bakery, la visita a los estudios de la NBC, Macy\'s, comida en el carrito halal Kwik Meal, RiseNY y M&M\'s en Times Square. Vuelta al hotel hacia las 16:45.',
+    paradas: [
+      { libre: 'comida', t: '10:00', d: 30, titulo: 'Desayuno en Magnolia Bakery (Rockefeller Center)', nota: '1240 6th Ave, con la calle 49, a 10 min a pie del hotel. Abre a las 10:00: día sin prisa tras el check-out. Pasteles, cupcakes y su famoso banana pudding; sobre todo para llevar' },
+      { n: 44, t: '10:45', nota: 'Entrada con hora (30 Rockefeller Plaza, al lado). Unos 80 min; menores de 8 años no' },
+      { n: 56, t: '12:30', d: 65, nota: 'Metro B/D/F/M de 47–50 Sts a 34 St–Herald Sq (2 paradas)' },
+      { n: 64, t: '13:50', nota: 'Comida al vuelo: carrito halal de la calle 45 con la 6th Ave (metro B/D/F/M a 42 St–Bryant Park)' },
+      { n: 89, t: '14:15', alt: [22], nota: 'Entrada con hora (160 W 45th St, a 2 min). Última entrada a las 17:00' },
+      { n: 55, t: '15:45', d: 45, nota: 'Por Times Square de día; el hotel queda a 7 min a pie' }
     ]
   }
 ];

@@ -29,7 +29,7 @@
     // Bloques fijos con los que nace el viaje (editables)
     fijos: [
       { id: 'fx-llegada', day: 1, start: '19:05', dur: 115, type: 'fixed', who: 'all', title: 'Llegada a Newark y traslado al hotel', note: 'Vuelo con llegada a Newark a las 19:05 (hora de Nueva York)', fixed: true, place: 'hotel' },
-      { id: 'fx-checkout', day: 7, start: '11:45', dur: 20, type: 'fixed', who: 'A', title: 'Check-out (maletas en consigna)', note: 'Check-out hasta las 12:00', fixed: true, place: 'hotel' },
+      { id: 'fx-checkout', day: 7, start: '08:30', dur: 20, type: 'fixed', who: 'A', title: 'Check-out (maletas en consigna)', note: 'Al salir por la mañana: maletas en recepción o en la habitación de la otra familia (check-out hasta las 12:00)', fixed: true, place: 'hotel' },
       { id: 'fx-salida', day: 7, start: '18:00', dur: 60, type: 'fixed', who: 'A', title: 'Salida hacia Newark', note: 'Vuelo a las 22:00: llegar al aeropuerto hacia las 19:00', fixed: true, place: 'hotel' }
     ]
   };

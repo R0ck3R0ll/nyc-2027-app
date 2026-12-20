@@ -510,7 +510,7 @@
     html += '<label class="toggle"><input type="checkbox" id="sugMine" ' + (S.ui.sugMine ? 'checked' : '') + '> Solo para mi familia (incluye lo que ha visto la otra familia)</label>';
     var sugs = C.suggestionsFor(day, lv, ST.blocks(), aud, window.SUGERENCIAS, myFam());
     var existing = C.lineBlocks(ST.blocks(), day, aud).filter(function (b) { return b.type !== 'fixed'; });
-    html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (tipo === 'llegada' ? ' · llegada al hotel hacia las 21:00' : tipo === 'salida' ? ' · check-out a las 12:00 y salida al aeropuerto a las 18:00' : ' · de 9:00 a 23:00') +
+    html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (tipo === 'llegada' ? ' · llegada al hotel hacia las 21:00' : tipo === 'salida' ? ' · check-out al salir por la mañana y salida al aeropuerto a las 18:00' : ' · de 9:00 a 23:00') +
       (existing.length ? ' · se respetan los ' + existing.length + ' bloques ya programados' : '') + '</p>';
     if (!sugs.length) html += '<div class="card empty"><div class="big">Sin sugerencias</div>Todo lo que proponíamos para este día ya está visto o programado. Prueba con otro nivel o elige en el banco.</div>';
     html += '<div class="list">';
