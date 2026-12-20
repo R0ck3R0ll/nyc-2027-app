@@ -29,7 +29,7 @@ service cloud.firestore {
         allow read: if signedIn();
         allow create, update: if signedIn() && tripAfter(t)
           && id.size() <= 40
-          && request.resource.data.day is int && request.resource.data.day >= 1 && request.resource.data.day <= 7
+          && request.resource.data.day is int && request.resource.data.day >= 1 && request.resource.data.day <= 8
           && request.resource.data.start is string && request.resource.data.start.size() <= 5
           && request.resource.data.who in ['all', 'A', 'B']
           && request.resource.data.keys().hasOnly(['id', 'day', 'start', 'dur', 'who', 'type', 'n', 'title', 'note', 'status', 'fixed', 'place', 'booking', 'by', 'at', 'alt', 'origen'])

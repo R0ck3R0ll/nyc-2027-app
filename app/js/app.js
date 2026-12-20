@@ -54,9 +54,13 @@
   function myFam() { return S.me ? S.me.fam : 'A'; }
   function whoChip(who) { return who && who !== 'all' ? '<span class="who ' + (who === myFam() ? 'A' : 'B') + '">' + esc(ST.famName(who)) + '</span>' : ''; }
   function todayDay() { var n = C.nyNow(); return n.dia; }
+  // Días del viaje que ve mi familia (la familia B tiene uno más)
+  function misDias() { return C.diasDe(myFam()); }
+  function esMio(day) { return misDias().some(function (d) { return d.n === day; }); }
   function curDay() {
-    if (S.ui.day) return S.ui.day;
-    return todayDay() || 2;
+    if (S.ui.day && esMio(S.ui.day)) return S.ui.day;
+    var t = todayDay();
+    return t && esMio(t) ? t : 2;
   }
 
   /* ---------- hojas (modales) con botón atrás ---------- */
@@ -255,7 +259,7 @@
   }
   function dayChips(sel, attr) {
     var pd = ST.pendingDays();
-    return '<div class="days">' + DIAS.map(function (d) {
+    return '<div class="days">' + misDias().map(function (d) {
       var r = dayLoad(d.n);
       var parts = d.corto.split(' ');
       return '<button class="chip daychip ' + (sel === d.n ? 'on' : '') + '" ' + attr + '="' + d.n + '">' + (pd[d.n] ? '<i class="pdot"></i>' : '') + '<span class="d1">' + parts[0] + '</span><span class="d2">' + parts[1] + '</span><span class="load ' + r.nivel + '"></span></button>';
@@ -402,7 +406,7 @@
     if (f) html += '<div class="kicker">' + bullet(f) + esc(f.categoria) + ' · ' + esc(f.zona) + '</div>';
     html += '<div class="fttl" style="font-size:21px">' + esc(C.blockTitle(b)) + '</div>';
     if (!f) html += '<label class="f">Título</label><input type="text" id="eb-title" value="' + esc(b.title || '') + '">';
-    html += '<div class="filters"><div><label class="f">Día</label><select id="eb-day">' + DIAS.map(function (d) { return '<option value="' + d.n + '"' + (d.n === b.day ? ' selected' : '') + '>' + d.corto + '</option>'; }).join('') + '</select></div>' +
+    html += '<div class="filters"><div><label class="f">Día</label><select id="eb-day">' + misDias().map(function (d) { return '<option value="' + d.n + '"' + (d.n === b.day ? ' selected' : '') + '>' + d.corto + '</option>'; }).join('') + '</select></div>' +
       '<div><label class="f">Hora de inicio</label><input type="time" id="eb-start" value="' + esc(b.start) + '"></div></div>' +
       '<label class="f">Duración (min)</label><input type="number" id="eb-dur" min="5" step="5" value="' + C.blockDur(b) + '">';
     if (f && f.plan.fun) html += '<div class="small muted" style="margin-top:4px">' + esc(C.hoursTxt(f, b.day)) + '</div>';
@@ -496,16 +500,17 @@
     if (tab === 'planes') return renderPlanes();
     if (tab === 'familia') return renderPlanesFamilia();
     var day = curDay();
-    var aud = S.ui.sugMine ? myFam() : 'all';
-    var lv = S.ui.nivel;
     var d = DIAS[day - 1];
+    var aud = S.ui.sugMine || d.fam ? myFam() : 'all';
+    var lv = S.ui.nivel;
+    var tipo = C.diaTipo(day, aud);
     var html = header('Sugerencias', 'Itinerarios que evitan lo ya visto');
     html += '<main>' + sugTabs(tab) + dayChips(day, 'data-day');
     html += '<div class="seg" id="lv">' + window.NIVELES.map(function (n) { return '<button data-lv="' + n.id + '" class="' + (lv === n.id ? 'on' : '') + '">' + n.nombre + '</button>'; }).join('') + '</div>';
     html += '<label class="toggle"><input type="checkbox" id="sugMine" ' + (S.ui.sugMine ? 'checked' : '') + '> Solo para mi familia (incluye lo que ha visto la otra familia)</label>';
     var sugs = C.suggestionsFor(day, lv, ST.blocks(), aud, window.SUGERENCIAS, myFam());
     var existing = C.lineBlocks(ST.blocks(), day, aud).filter(function (b) { return b.type !== 'fixed'; });
-    html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (d.tipo === 'llegada' ? ' · llegada al hotel hacia las 21:00' : d.tipo === 'salida' ? ' · check-out a las 12:00 y salida al aeropuerto a las 18:00' : ' · de 9:00 a 23:00') +
+    html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (tipo === 'llegada' ? ' · llegada al hotel hacia las 21:00' : tipo === 'salida' ? ' · check-out a las 12:00 y salida al aeropuerto a las 18:00' : ' · de 9:00 a 23:00') +
       (existing.length ? ' · se respetan los ' + existing.length + ' bloques ya programados' : '') + '</p>';
     if (!sugs.length) html += '<div class="card empty"><div class="big">Sin sugerencias</div>Todo lo que proponíamos para este día ya está visto o programado. Prueba con otro nivel o elige en el banco.</div>';
     html += '<div class="list">';
@@ -557,7 +562,7 @@
     var gens = planes.map(function (p) {
       return C.generate({ titulo: p.titulo, zona: p.zona, resumen: p.resumen, niveles: { plan: p.paradas } }, 'plan', day, ST.blocks(), 'all', myFam());
     });
-    if (!planes.length) html += '<div class="card empty"><div class="big">Sin planes conjuntos</div>' + (day === 1 ? 'El día de llegada no tiene planes conjuntos.' : 'Los planes de este día aún no están preparados.') + '</div>';
+    if (!planes.length) html += '<div class="card empty"><div class="big">Sin planes conjuntos</div>' + (day === 1 ? 'El día de llegada no tiene planes conjuntos.' : d.fam ? 'Este día solo está en el programa de tu familia.' : 'Los planes de este día aún no están preparados.') + '</div>';
     html += '<div class="list">';
     planes.forEach(function (p, i) {
       var g = gens[i];
@@ -680,7 +685,7 @@
     html += '<div class="fchips" style="margin-top:8px">' + ['', 'I', 'B'].map(function (c) { return '<button class="chip ' + (b.clas === c ? 'on' : '') + '" data-clas="' + c + '">' + (c === '' ? 'Todas' : c === 'I' ? 'Imprescindibles' : 'Otras opciones') + '</button>'; }).join('') + '</div>' +
       '<div class="fchips">' + [['', 'Cualquier estado'], ['libre', 'Por hacer'], ['programado', 'Programadas'], ['hecho', 'Hechas']].map(function (x) { return '<button class="chip ' + (b.estado === x[0] ? 'on' : '') + '" data-est="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
     html += '<div class="filters"><select id="cat"><option value="">Todas las categorías</option>' + CATS.map(function (c) { return '<option ' + (b.cat === c ? 'selected' : '') + '>' + c + '</option>'; }).join('') + '</select>' +
-      '<select id="dia"><option value="">Cualquier día</option>' + DIAS.map(function (d) { return '<option value="' + d.n + '"' + (String(b.dia) === String(d.n) ? ' selected' : '') + '>Abierto el ' + d.corto + '</option>'; }).join('') + '</select></div>';
+      '<select id="dia"><option value="">Cualquier día</option>' + misDias().map(function (d) { return '<option value="' + d.n + '"' + (String(b.dia) === String(d.n) ? ' selected' : '') + '>Abierto el ' + d.corto + '</option>'; }).join('') + '</select></div>';
     var q = b.q.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
     var res = F.filter(function (f) {
       if (b.clas && (C.isImp(f, fam) ? 'I' : 'B') !== b.clas) return false;
@@ -741,7 +746,7 @@
     }).join('') + '</div>';
     h += '<div class="row-btns"><a class="btn maps" target="_blank" rel="noopener" href="' + C.mapsDir(f) + '">' + I.nav + ' Cómo llegar</a><a class="btn ghost" target="_blank" rel="noopener" href="' + C.mapsVer(f) + '">' + I.pin + ' Ver en mapa</a></div>';
     // horario en nuestros días
-    h += '<div class="fsec"><h3>' + (f.plan.fun ? 'Funciones en nuestros días' : 'Horario en nuestros días') + '</h3><div class="hours7">' + DIAS.map(function (d) {
+    h += '<div class="fsec"><h3>' + (f.plan.fun ? 'Funciones en nuestros días' : 'Horario en nuestros días') + '</h3><div class="hours7">' + misDias().map(function (d) {
       var txt, closed;
       if (f.plan.fun) { var fs = C.funciones(f, d.n); closed = !fs.length; txt = closed ? '—' : fs.join('<br>'); }
       else { var hh = C.hoursOn(f, d.n); closed = hh.closed; txt = closed ? 'Cerrado' : (hh.open === 0 && hh.close >= 1440 ? '24 h' : C.fmt(hh.open) + '<br>' + C.fmt(hh.close)); }
@@ -862,7 +867,7 @@
       '<div class="actionbar" style="flex-direction:column"><button class="btn yellow" data-ad="all">' + I.plus + ' Añadir para todo el grupo</button><button class="btn ghost" data-ad="mine">' + I.plus + ' Añadir solo para mi familia</button></div>';
     openSheet('Añadir al programa', html, function (el) {
       function draw() {
-        $('#ad-days', el).innerHTML = DIAS.map(function (d) {
+        $('#ad-days', el).innerHTML = misDias().map(function (d) {
           var closed = f.plan.fun ? !C.funciones(f, d.n).length : C.hoursOn(f, d.n).closed;
           return '<button class="chip ' + (d.n === day ? 'on' : '') + '" data-d="' + d.n + '"' + (closed ? ' style="opacity:.45;text-decoration:line-through"' : '') + '>' + d.corto + '</button>';
         }).join('');
@@ -921,7 +926,7 @@
     var html = header('Ahora', live ? 'Hora de Nueva York' : 'Simulación (el viaje aún no ha empezado)');
     html += '<main>';
     if (live) html += '<div class="clock">' + C.fmt(now) + '</div><div class="muted">' + DIAS[day - 1].largo + '</div>';
-    else html += '<div class="filters"><select id="simDay">' + DIAS.map(function (d) { return '<option value="' + d.n + '"' + (d.n === day ? ' selected' : '') + '>' + d.corto + '</option>'; }).join('') + '</select><input type="time" id="simTime" value="' + C.fmt(now) + '"></div>';
+    else html += '<div class="filters"><select id="simDay">' + misDias().map(function (d) { return '<option value="' + d.n + '"' + (d.n === day ? ' selected' : '') + '>' + d.corto + '</option>'; }).join('') + '</select><input type="time" id="simTime" value="' + C.fmt(now) + '"></div>';
     html += '<p class="small" style="margin:8px 0">Desde ' + esc(hereName) + ' · <a href="#" id="gps">usar mi ubicación</a>' + (here ? ' · <a href="#" id="nogps">volver al programa</a>' : '') + '</p>';
     var left = res.limit - now;
     var cur = null;

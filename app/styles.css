@@ -107,7 +107,8 @@ nav.tabs .dot { width: 4px; height: 4px; border-radius: 50%; background: transpa
 }
 .chip.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
 .chip small { font-weight: 500; opacity: .7; }
-.days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-bottom: 4px; }
+.days { display: grid; grid-template-columns: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: 1fr; gap: 5px; margin-bottom: 4px; }
+.days:has(> :nth-child(8)) { grid-template-columns: repeat(8, 1fr); gap: 4px; }
 .daychip { flex-direction: column; gap: 0; padding: 5px 0 4px; border-radius: 12px; min-width: 0; justify-content: center; }
 .daychip .d1 { font-size: 10.5px; }
 .daychip .d1 { font-size: 11px; font-weight: 600; opacity: .75; text-transform: uppercase; letter-spacing: .04em; }
@@ -250,6 +251,7 @@ table.t { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 table.t th, table.t td { text-align: left; padding: 6px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.t th { font-size: 12px; color: var(--muted); }
 .hours7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.hours7:has(> :nth-child(8)) { grid-template-columns: repeat(8, 1fr); gap: 3px; }
 .hours7 div { background: var(--card); border-radius: 8px; padding: 5px 3px; text-align: center; font-size: 11px; line-height: 1.25; border: 1.5px solid transparent; }
 .hours7 div b { display: block; font-size: 11.5px; }
 .hours7 div.closed { color: var(--muted); text-decoration: line-through; }

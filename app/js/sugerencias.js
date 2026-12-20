@@ -5,7 +5,7 @@
      alt  fichas alternativas si la parada ya está hecha, programada o cerrada ese día
      nota texto breve para la parada
      libre  parada sin ficha: "descanso" | "musical" | "comida" (con titulo)
-   dias: días del viaje en los que se puede proponer (por defecto 2–6). */
+   dias: días del viaje en los que se puede proponer (por defecto todos los días completos: 2–6, y el 7 y el 8 para la familia que se queda). */
 window.SUGERENCIAS = [
   {
     id: 'midtown', titulo: 'Midtown navideño', zona: 'Midtown · 5th Ave',
@@ -255,7 +255,7 @@ window.SUGERENCIAS = [
     }
   },
   {
-    id: 'midtowneste', titulo: 'ONU, Grand Central y Summit', zona: 'Midtown Este', dias: [4, 5, 6],
+    id: 'midtowneste', titulo: 'ONU, Grand Central y Summit', zona: 'Midtown Este', dias: [4, 5, 6, 7, 8],
     resumen: 'La sede de Naciones Unidas (solo laborables), las grandes salas de la calle 42 y el mirador de los espejos.',
     niveles: {
       intenso: [
@@ -317,7 +317,7 @@ window.SUGERENCIAS = [
     }
   },
   {
-    id: 'woodbury', titulo: 'Día de compras en Woodbury', zona: 'Fuera de la ciudad', dias: [4, 5, 6],
+    id: 'woodbury', titulo: 'Día de compras en Woodbury', zona: 'Fuera de la ciudad', dias: [4, 5, 6, 7, 8],
     resumen: 'Un día entero en el outlet; mejor entre semana. Vuelta para cenar cerca del hotel.',
     niveles: {
       intenso: [

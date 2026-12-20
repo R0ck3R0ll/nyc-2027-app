@@ -76,6 +76,15 @@ const API = {
 let unsubShared = null;
 window.SYNC_API = API;
 
+// Viajes creados antes del 20/12: los fijos del día 7 (check-out y salida) pasan a ser solo de la
+// familia A, porque la familia B se queda un día más.
+function migrarFijos(blocks) {
+  C.TRIP.fijos.forEach(f => {
+    const b = blocks[f.id];
+    if (b && f.who !== 'all' && b.who === 'all') setDoc(doc(db, 'trips', tid, 'blocks', f.id), { who: f.who }, { merge: true }).catch(err);
+  });
+}
+
 function connect(id) {
   unsubs.forEach(u => u()); unsubs = [];
   if (unsubShared) { unsubShared(); unsubShared = null; }
@@ -95,6 +104,7 @@ function connect(id) {
     const blocks = {};
     qs.forEach(s => { blocks[s.id] = Object.assign({}, s.data(), { id: s.id }); });
     ST.applyRemote({ blocks });
+    if (!qs.metadata.fromCache) migrarFijos(blocks);
     if (gotTrip) set({ pending: qs.metadata.hasPendingWrites, status: qs.metadata.fromCache ? 'offline' : 'online' });
   }, err));
   unsubs.push(onSnapshot(collection(db, 'trips', id, 'claims'), { includeMetadataChanges: true }, qs => {

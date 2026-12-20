@@ -12,7 +12,9 @@
       { n: 4, fecha: '2027-01-04', corto: 'Lun 4', largo: 'Lunes 4 de enero' },
       { n: 5, fecha: '2027-01-05', corto: 'Mar 5', largo: 'Martes 5 de enero' },
       { n: 6, fecha: '2027-01-06', corto: 'Mié 6', largo: 'Miércoles 6 de enero' },
-      { n: 7, fecha: '2027-01-07', corto: 'Jue 7', largo: 'Jueves 7 de enero', tipo: 'salida' }
+      { n: 7, fecha: '2027-01-07', corto: 'Jue 7', largo: 'Jueves 7 de enero', tipo: 'salida', tipoSolo: 'A' },
+      // La familia B se queda un día más. ref: día con el que se rellenan los horarios que faltan
+      { n: 8, fecha: '2027-01-08', corto: 'Vie 8', largo: 'Viernes 8 de enero', fam: 'B', ref: 7 }
     ],
     // Participantes autorizados y su familia (la familia no se muestra en la app)
     personas: [
@@ -27,8 +29,8 @@
     // Bloques fijos con los que nace el viaje (editables)
     fijos: [
       { id: 'fx-llegada', day: 1, start: '19:05', dur: 115, type: 'fixed', who: 'all', title: 'Llegada a Newark y traslado al hotel', note: 'Vuelo con llegada a Newark a las 19:05 (hora de Nueva York)', fixed: true, place: 'hotel' },
-      { id: 'fx-checkout', day: 7, start: '11:45', dur: 20, type: 'fixed', who: 'all', title: 'Check-out (maletas en consigna)', note: 'Check-out hasta las 12:00', fixed: true, place: 'hotel' },
-      { id: 'fx-salida', day: 7, start: '18:00', dur: 60, type: 'fixed', who: 'all', title: 'Salida hacia Newark', note: 'Vuelo a las 22:00: llegar al aeropuerto hacia las 19:00', fixed: true, place: 'hotel' }
+      { id: 'fx-checkout', day: 7, start: '11:45', dur: 20, type: 'fixed', who: 'A', title: 'Check-out (maletas en consigna)', note: 'Check-out hasta las 12:00', fixed: true, place: 'hotel' },
+      { id: 'fx-salida', day: 7, start: '18:00', dur: 60, type: 'fixed', who: 'A', title: 'Salida hacia Newark', note: 'Vuelo a las 22:00: llegar al aeropuerto hacia las 19:00', fixed: true, place: 'hotel' }
     ]
   };
 
@@ -38,6 +40,21 @@
     var k = nameKey(name);
     for (var i = 0; i < TRIP.personas.length; i++) if (nameKey(TRIP.personas[i].nombre) === k) return TRIP.personas[i];
     return null;
+  }
+
+  /* ---------- días ---------- */
+  // Días que ve una familia ('A', 'B'; con 'all' o sin familia, los comunes)
+  function diasDe(fam) { return TRIP.dias.filter(function (d) { return !d.fam || d.fam === fam; }); }
+  // Tipo del día para una familia: el día 7 solo es de salida para la familia A
+  function diaTipo(day, fam) {
+    var d = TRIP.dias[day - 1];
+    if (!d || !d.tipo) return null;
+    return !d.tipoSolo || fam === d.tipoSolo || !fam || fam === 'all' ? d.tipo : null;
+  }
+  // Clave de un dato por día ({1: .., 2: ..}); si el día no lo tiene, el de su día de referencia
+  function dkey(obj, day) {
+    var d = TRIP.dias[day - 1];
+    return d && d.ref && !(obj && String(day) in obj) ? String(d.ref) : String(day);
   }
 
   /* ---------- tiempo ---------- */
@@ -112,16 +129,16 @@
   function hoursOn(f, day) {
     var p = f.plan;
     if (p.fun) return null;
-    var h = p.h && p.h[String(day)];
+    var h = p.h && p.h[dkey(p.h, day)];
     if (!h) return { closed: true };
     var parts = h.split('-');
     return { open: toMin(parts[0]), close: toMin(parts[1]), last: p.last ? toMin(p.last) : null };
   }
-  function funciones(f, day) { return (f.plan.fun && f.plan.fun[String(day)]) || []; }
+  function funciones(f, day) { return (f.plan.fun && f.plan.fun[dkey(f.plan.fun, day)]) || []; }
   function notaDia(f, day) {
     var n = f.plan.notas;
     if (!n) return '';
-    return n[String(day)] || n['*'] || '';
+    return n[dkey(n, day)] || n['*'] || '';
   }
   function hoursTxt(f, day) {
     if (f.plan.fun) {
@@ -144,7 +161,7 @@
     var x = extFor(f, dur);
     if (!x) return f;
     var h = {};
-    for (var d = 1; d <= 7; d++) h[String(d)] = x.h;
+    for (var d = 1; d <= TRIP.dias.length; d++) h[String(d)] = x.h;
     return Object.assign({}, f, {
       plan: Object.assign({}, f.plan, { h: h, last: null }),
       reserva: { tipo: 'no', dias: null, efectiva: null, nota: x.nota || '', enlaces: [] }
@@ -236,7 +253,7 @@
         if (f.plan.luz && e > TRIP.atardecer + 10) add(b, 'warn', 'Mejor con luz: oscurece hacia las 16:40');
         var nd = notaDia(f, day);
         if (nd) add(b, 'info', nd);
-        if (fv.reserva && fv.reserva.dias && fv.reserva.dias.indexOf(day) < 0)
+        if (fv.reserva && fv.reserva.dias && !TRIP.dias[day - 1].ref && fv.reserva.dias.indexOf(day) < 0)
           add(b, 'warn', 'Este día no está entre los reservables (' + fv.reserva.dias.map(function (x) { return TRIP.dias[x - 1].corto; }).join(', ') + ')');
         if (fv.reserva && fv.reserva.tipo && fv.reserva.tipo !== 'no' && !(b.booking && b.booking.ok))
           add(b, 'info', 'Requiere reserva' + (fv.reserva.nota ? ': ' + fv.reserva.nota : ''), { reserva: true });
@@ -399,9 +416,10 @@
   function suggestionsFor(day, nivel, blocks, fam, temas, vista) {
     temas = temas || root.SUGERENCIAS || [];
     var d = TRIP.dias[day - 1];
-    var medio = d.tipo === 'llegada' || d.tipo === 'salida';
+    var tipo = diaTipo(day, fam);
+    var medio = tipo === 'llegada' || tipo === 'salida';
     return temas.filter(function (t) {
-      var dias = t.dias || [2, 3, 4, 5, 6];
+      var dias = t.dias || [2, 3, 4, 5, 6, 7, 8];
       return dias.indexOf(day) >= 0 && (!!t.medio === medio);
     }).map(function (t) { return generate(t, nivel, day, blocks, fam, vista); })
       .filter(function (g) { return g.stops.some(function (s) { return s.n != null; }); })
@@ -504,7 +522,7 @@
     sortBlocks: sortBlocks, lineBlocks: lineBlocks, placeState: placeState, analyzeDay: analyzeDay,
     suggestStart: suggestStart, generate: generate, suggestionsFor: suggestionsFor,
     nowOptions: nowOptions, mealNow: mealNow, nyNow: nyNow,
-    mapsDir: mapsDir, mapsVer: mapsVer, mapsRuta: mapsRuta, alternativas: alternativas
+    mapsDir: mapsDir, mapsVer: mapsVer, mapsRuta: mapsRuta, alternativas: alternativas, diasDe: diasDe, diaTipo: diaTipo
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = CORE;
   else root.CORE = CORE;

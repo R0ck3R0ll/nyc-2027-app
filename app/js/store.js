@@ -112,6 +112,8 @@
     _put: function (b) {
       b = Object.assign({}, b);
       if (!b.id) b.id = uid('b');
+      var dd = C().TRIP.dias[b.day - 1];
+      if (dd && dd.fam && b.who === 'all') b.who = dd.fam;   // día que solo tiene una familia
       b.by = (S.me && S.me.name) || '';
       b.at = Date.now();
       S.blocks[b.id] = b;
@@ -122,6 +124,8 @@
 
     /* Operaciones del programa (con aviso a los afectados) */
     addBlocks: function (list, who, intro) {
+      var dd = list.length && C().TRIP.dias[list[0].day - 1];
+      if (dd && dd.fam) who = dd.fam;
       var out = list.map(function (b) { return STORE._put(Object.assign({}, b, { who: who })); });
       if (out.length === 1) notify(who, 'ha añadido ' + desc(out[0]) + scopeTxt(who), out);
       else if (out.length) notify(who, (intro || 'ha añadido ' + out.length + ' planes') + ' el ' + C().TRIP.dias[out[0].day - 1].corto + scopeTxt(who), out);
