@@ -92,7 +92,10 @@
   "89": "RiseNY",
   "90": "Leo's Bagels",
   "91": "Gray's Papaya",
-  "92": "Cho Dang Gol"
+  "92": "Cho Dang Gol",
+  "93": "Sarabeth's Central Park South",
+  "94": "Magnolia Bakery (Rockefeller Center)",
+  "95": "Sylvia's"
  },
  "fichas": [
   {
@@ -11383,6 +11386,348 @@
     "Wanderlog (Google 4,6 con 3.291 reseñas; Tripadvisor 4,0)",
     "OpenTable (precio, teléfono)",
     "Fotos: chodanggolnyc.com (promocionales)"
+   ]
+  },
+  {
+   "num": 93,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Central Park South",
+   "nombre": "Sarabeth's Central Park South",
+   "subtitulo": "Desayunos clásicos neoyorquinos frente a Central Park, de la repostera famosa por sus mermeladas",
+   "tags": [
+    "50'",
+    "~$30–45 pp",
+    "A pie 15'"
+   ],
+   "que_es": [
+    "Sarabeth Levine empezó en 1981 vendiendo sus <b>mermeladas caseras</b> en el Upper West Side y acabó creando una de las casas de desayunos y brunch más conocidas de Nueva York. El local de <b>Central Park South</b> está en la calle 59, frente al parque, con terraza acristalada y comedor clásico de manteles blancos.",
+    "Es famosa por las <b>tortitas de limón y ricotta</b>, la torrija <i>Fat &amp; Fluffy</i> (French toast) y los huevos revueltos <i>Goldie Lox</i>, con salmón ahumado y cream cheese. Los huevos y tortillas llevan muffin o scone con sus mermeladas; también hay <i>popovers</i>, un bollo hueco muy típico del brunch americano. De lunes a viernes sirven desayuno de 8:00 a 16:00."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Lun–sáb 8:00–22:00 · dom 8:00–21:00",
+     "desayuno lun–vie 8:00–16:00"
+    ],
+    [
+     "Dirección",
+     "40 Central Park South (calle 59), entre la 5th y la 6th Ave",
+     "frente a Central Park"
+    ],
+    [
+     "Desde el hotel",
+     "A pie por la 7th Ave hasta la calle 59",
+     "~15 min"
+    ],
+    [
+     "Qué pedir",
+     "Tortitas de limón y ricotta · Fat &amp; Fluffy French toast · Goldie Lox (huevos con salmón) · Eggs Benedict",
+     "platos de desayuno $25–29"
+    ],
+    [
+     "Precio",
+     "~$30–45 por persona",
+     "→ ~$210–315 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12128265959\">+1 212 826 5959</a>",
+     "reservas online o por teléfono"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Sin reserva puede haber espera</b>, sobre todo a media mañana: para 7, reservar.",
+    "<b>Precios de Central Park:</b> los platos de desayuno rondan los $25–29, más bebida, impuestos y propina."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Reserva recomendada para 7 · online o por teléfono",
+    "enlaces": [
+     [
+      "Reservar en la web de Sarabeth's",
+      "https://www.sarabethsrestaurants.com/location/sarabeths-central-park-south/"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.1,
+    "num": 4586,
+    "pos": [
+     "Desayunos y brunch muy buenos (tortitas, French toast, Benedict)",
+     "Servicio amable y atento",
+     "Ambiente elegante y tranquilo junto a Central Park"
+    ],
+    "neg": [
+     "Esperas largas sin reserva",
+     "Local ruidoso cuando está lleno",
+     "Algo caro para ser un desayuno"
+    ]
+   },
+   "combina": [
+    23,
+    24,
+    57,
+    27,
+    17
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Sarabeth's Central Park South",
+    "direccion": "40 Central Park S, New York, NY 10019",
+    "lat": 40.76522,
+    "lng": -73.97556
+   },
+   "fotos": {
+    "hero": "f93_hero",
+    "alt": "Terraza de Sarabeth's en Central Park South",
+    "gal": [
+     [
+      "f93_g1",
+      "Comedor de Sarabeth's Central Park South"
+     ],
+     [
+      "f93_g2",
+      "Brunch con popovers y sándwich"
+     ]
+    ]
+   },
+   "fuentes": [
+    "sarabethsrestaurants.com (horario, carta y precios, 20/12/2026)",
+    "Wanderlog (Google 4,1 con 4.586 reseñas; Tripadvisor 4,0)",
+    "Fotos: sarabethsrestaurants.com (promocionales)"
+   ]
+  },
+  {
+   "num": 94,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Rockefeller Center · 6th Ave",
+   "nombre": "Magnolia Bakery (Rockefeller Center)",
+   "subtitulo": "La pastelería del banana pudding y los cupcakes que hizo famosos Sexo en Nueva York",
+   "tags": [
+    "30'",
+    "~$5–12 pp",
+    "A pie 10'"
+   ],
+   "que_es": [
+    "Pastelería nacida en 1996 en Bleecker Street (West Village), que se hizo famosa en todo el mundo cuando sus <b>cupcakes</b> salieron en <i>Sexo en Nueva York</i>. Hoy su producto estrella es el <b>banana pudding</b>: crema de vainilla con plátano fresco y galletas de vainilla, en vasitos de varios tamaños.",
+    "El local del <b>Rockefeller Center</b> está en la 6th Ave con la calle 49, al lado del 30 Rockefeller Plaza y de los estudios de la NBC. Además de pudding y cupcakes hay muffins, cheesecakes, galletas, brownies y café. Es sobre todo para llevar."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Todos los días 9:00–21:00",
+     "según Rockefeller Center; otras webs dan 8:00 o 10:00: confirmar"
+    ],
+    [
+     "Dirección",
+     "1240 6th Ave, con la calle 49",
+     "Rockefeller Center"
+    ],
+    [
+     "Desde el hotel",
+     "A pie por la calle 49",
+     "~10 min"
+    ],
+    [
+     "Qué pedir",
+     "Banana pudding clásico · cupcake de vainilla · cheesecake · café",
+     "el pudding tiene cola aparte"
+    ],
+    [
+     "Precio",
+     "~$5–12 por persona",
+     "→ ~$35–85 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12127671123\">+1 212 767 1123</a>",
+     ""
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>Sobre todo para llevar:</b> casi no hay sitio para sentarse.",
+    "<b>A media mañana puede haber cola</b> (hasta 30 min); a primera hora se espera poco."
+   ],
+   "reserva": {
+    "tipo": "no",
+    "dias": null,
+    "efectiva": null,
+    "nota": "",
+    "enlaces": []
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.0,
+    "num": 11846,
+    "pos": [
+     "El banana pudding, cremoso y fresco",
+     "Cupcakes de vainilla tiernos",
+     "Cola rápida a primera hora"
+    ],
+    "neg": [
+     "Esperas a las horas punta",
+     "Cupcakes de chocolate algo secos",
+     "Muy turístico"
+    ]
+   },
+   "combina": [
+    7,
+    44,
+    1,
+    25,
+    54
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Magnolia Bakery (Rockefeller Center)",
+    "direccion": "1240 Avenue of the Americas, New York, NY 10020",
+    "lat": 40.75926,
+    "lng": -73.98055
+   },
+   "fotos": {
+    "hero": "f94_hero",
+    "alt": "Banana pudding clásico de Magnolia Bakery",
+    "gal": [
+     [
+      "f94_g1",
+      "Surtido de minicupcakes"
+     ],
+     [
+      "f94_g2",
+      "Cupcake de vainilla"
+     ]
+    ]
+   },
+   "fuentes": [
+    "rockefellercenter.com (horario, dirección, productos)",
+    "Nova Circle (Google 4,0 con 11.846 reseñas, comentarios)",
+    "magnoliabakery.com (historia y productos)",
+    "Fotos: magnoliabakery.com (promocionales)"
+   ]
+  },
+  {
+   "num": 95,
+   "f1": null,
+   "clas": "B",
+   "categoria": "Restauración",
+   "zona": "Harlem · Lenox Ave",
+   "nombre": "Sylvia's",
+   "subtitulo": "El restaurante de soul food más famoso de Harlem, abierto por Sylvia Woods en 1962",
+   "tags": [
+    "60'",
+    "~$25–40 pp",
+    "Metro 30'"
+   ],
+   "que_es": [
+    "Sylvia Woods, la «reina del soul food», abrió este restaurante en 1962 en Lenox Avenue (hoy Malcolm X Blvd), en pleno <b>Harlem</b>. Sigue en manos de la familia y es una institución del barrio: por aquí han pasado presidentes, músicos y visitantes de todo el mundo.",
+    "El <b>soul food</b> es la cocina afroamericana del sur de Estados Unidos: <b>pollo frito</b>, <b>costillas a la barbacoa</b>, pollo con gofres (<i>chicken &amp; waffles</i>), macarrones con queso, berza (<i>collard greens</i>), boniato confitado y pan de maíz. De postre, tarta red velvet. Raciones abundantes y ambiente animado, a 5 min de la calle 125 y del Apollo."
+   ],
+   "practica": [
+    [
+     "Horario",
+     "Mié–sáb 11:00–22:00 · dom–mar 11:00–20:00",
+     "según su web"
+    ],
+    [
+     "Dirección",
+     "328 Malcolm X Blvd (Lenox Ave), entre las calles 126 y 127",
+     "Harlem"
+    ],
+    [
+     "Desde el hotel",
+     "Metro 2/3 desde Times Sq–42 St hasta 125 St",
+     "~30 min"
+    ],
+    [
+     "Qué pedir",
+     "Pollo frito · costillas BBQ · chicken &amp; waffles · mac &amp; cheese · collard greens · pan de maíz",
+     ""
+    ],
+    [
+     "Precio",
+     "~$25–40 por persona",
+     "→ ~$175–280 los 7; a confirmar"
+    ],
+    [
+     "Contacto",
+     "<a href=\"tel:+12129960660\">+1 212 996 0660</a>",
+     "acepta reservas"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [
+    "<b>A las horas punta la comida tarda:</b> para 7, reservar.",
+    "<b>Domingo: brunch con gospel</b>, el día más lleno."
+   ],
+   "reserva": {
+    "tipo": "fecha_hora",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Reserva recomendada para 7 · por teléfono",
+    "enlaces": [
+     [
+      "Web del restaurante (sylviasrestaurant.com)",
+      "https://sylviasrestaurant.com/"
+     ]
+    ]
+   },
+   "valoraciones": {
+    "fuente": "Google",
+    "nota": 4.3,
+    "num": 9170,
+    "pos": [
+     "Pollo frito, costillas y berza con mucho sabor",
+     "Raciones abundantes",
+     "Ambiente acogedor y servicio amable"
+    ],
+    "neg": [
+     "A las horas punta la comida tarda",
+     "Muy turístico",
+     "Precios algo altos para el barrio"
+    ]
+   },
+   "combina": [
+    52,
+    43
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "Sylvia's",
+    "direccion": "328 Malcolm X Blvd, New York, NY 10027",
+    "lat": 40.80863,
+    "lng": -73.94452
+   },
+   "fotos": {
+    "hero": "f95_hero",
+    "alt": "Mesa de soul food en Sylvia's",
+    "gal": [
+     [
+      "f95_g1",
+      "La fachada de Sylvia's en Lenox Avenue, de noche"
+     ],
+     [
+      "f95_g2",
+      "El rótulo de Sylvia's"
+     ]
+    ]
+   },
+   "fuentes": [
+    "sylviasrestaurant.com (horario, dirección, teléfono, 20/12/2026)",
+    "Wanderlog (Google 4,3 con 9.170 reseñas, comentarios)",
+    "Time Out (descripción)",
+    "Fotos: sylviasrestaurant.com (promocionales)"
    ]
   }
  ]
