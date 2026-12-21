@@ -120,6 +120,12 @@ function connect(id) {
       if (!c) API.claim(me.name);                       // entrada de una versión anterior o nombre liberado: se vuelve a reservar
       else if (c.uid !== user.uid) ST.setMe(null);      // el nombre lo tiene otro móvil
     }
+    // Sin nombre guardado (el navegador borró los datos) pero este móvil ya tiene uno reservado: se entra solo
+    if (!me && user && !qs.metadata.fromCache) {
+      const k = Object.keys(claims).find(k => claims[k] && claims[k].uid === user.uid);
+      const p = k && C.persona(claims[k].name || k);
+      if (p) { ST.setMe({ name: p.nombre, fam: p.fam }); API.watchShared(); }
+    }
   }, err));
   let first = true;
   unsubs.push(onSnapshot(query(collection(db, 'trips', id, 'notifs'), orderBy('at', 'desc'), limit(80)), qs => {
@@ -157,7 +163,7 @@ if (!CFG) {
       window.addEventListener('online', () => signInAnonymously(auth).catch(err), { once: true });
     }
   });
-  API.started = authReady.then(() => {
+  API.started = Promise.all([authReady, ST.restored]).then(() => {
     const fromUrl = new URLSearchParams(location.search).get('v');
     const id = fromUrl || (ST.S.tripId && ST.S.tripId !== 'local' ? ST.S.tripId : null);
     if (fromUrl) history.replaceState(null, '', location.pathname);

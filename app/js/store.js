@@ -39,6 +39,52 @@
     S.me = pp ? { name: pp.nombre, fam: pp.fam } : null;
   }
 
+  /* Copia de seguridad del viaje y del nombre en IndexedDB: si el navegador borra el localStorage
+     (p. ej. tras días sin abrir la app), al arrancar se recuperan de aquí y no hay que volver a entrar. */
+  var BK_DB = 'nyc27-backup', bkLast = '';
+  function bkOpen() {
+    return new Promise(function (res, rej) {
+      if (!window.indexedDB) return rej('no idb');
+      var r = indexedDB.open(BK_DB, 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('kv'); };
+      r.onsuccess = function () { res(r.result); };
+      r.onerror = function () { rej(r.error); };
+    });
+  }
+  function bkGet() {
+    return bkOpen().then(function (db) {
+      return new Promise(function (res) {
+        var q = db.transaction('kv').objectStore('kv').get('session');
+        q.onsuccess = function () { res(q.result || null); };
+        q.onerror = function () { res(null); };
+      });
+    }).catch(function () { return null; });
+  }
+  function bkPut(v) {
+    var j = JSON.stringify(v);
+    if (j === bkLast) return;
+    bkLast = j;
+    bkOpen().then(function (db) {
+      var tx = db.transaction('kv', 'readwrite');
+      if (v) tx.objectStore('kv').put(v, 'session'); else tx.objectStore('kv').delete('session');
+    }).catch(function () {});
+  }
+  // Lo que falte en localStorage se completa con la copia (sync.js espera a esto antes de conectar)
+  var restored = bkGet().then(function (bk) {
+    if (!bk) return;
+    var changed = false;
+    if (!S.tripId && bk.tripId) { S.tripId = bk.tripId; changed = true; }
+    if (!S.trip && bk.trip) { S.trip = bk.trip; changed = true; }
+    if (!S.me && bk.me && window.CORE) {
+      var p = window.CORE.persona(bk.me.name);
+      if (p) { S.me = { name: p.nombre, fam: p.fam }; if (!S.ui.ackBefore) S.ui.ackBefore = Date.now(); changed = true; }
+    }
+    if (changed) emit();
+  });
+  // Pedir al navegador que no borre los datos de la app (Android lo concede a las apps instaladas)
+  function askPersist() { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {} }
+  askPersist();
+
   var saveTimer = null;
   function persist() {
     clearTimeout(saveTimer);
@@ -47,6 +93,7 @@
         localStorage.setItem(KEY, JSON.stringify({ tripId: S.tripId, trip: S.trip, me: S.me, blocks: S.blocks, members: S.members,
           claims: S.claims, notifs: S.notifs.slice(0, 60), shared: S.shared, mycheck: S.mycheck, ui: S.ui }));
       } catch (e) { /* almacenamiento lleno o bloqueado: la nube sigue funcionando */ }
+      if (S.tripId && S.tripId !== 'local') bkPut({ tripId: S.tripId, trip: S.trip, me: S.me });
     }, 150);
   }
 
@@ -177,6 +224,7 @@
       S.me = me;
       // lo anterior a la primera entrada no queda pendiente de aceptar
       if (me && !S.ui.ackBefore) S.ui.ackBefore = Date.now();
+      if (me) askPersist();
       emit();
     },
     // Avisos de cambios hechos por otros que me afectan y que aún no he aceptado
@@ -212,7 +260,8 @@
       emit();
     },
     setSync: function (st) { S.sync = Object.assign({}, S.sync, st); emit(); },
-    resetAll: function () { localStorage.removeItem(KEY); location.href = location.pathname; }
+    restored: restored,
+    resetAll: function () { localStorage.removeItem(KEY); bkPut(null); setTimeout(function () { location.href = location.pathname; }, 300); }
   };
   window.STORE = STORE;
 })();
