@@ -175,11 +175,12 @@ window.PLANES = [
   },
   {
     id: 'P7-B', dia: 7, tipo: 'completo', titulo: 'Estudios de la NBC, Herald Square y la calle 45', zona: 'Rockefeller Center · Herald Square · Times Square',
-    resumen: 'Desayuno en Magnolia Bakery, la visita a los estudios de la NBC, Macy\'s, comida en el carrito halal Kwik Meal, RiseNY y M&M\'s en Times Square. Vuelta al hotel hacia las 16:45.',
+    resumen: 'Desayuno en Magnolia Bakery, la visita a los estudios de la NBC, Macy\'s y Nordstrom Rack, comida en el carrito halal Kwik Meal, RiseNY y M&M\'s en Times Square. Vuelta al hotel hacia las 16:45.',
     paradas: [
-      { n: 94, t: '10:00', d: 30, nota: 'Desayuno sin prisa tras el check-out: banana pudding, cupcakes, muffins y café, sobre todo para llevar. A 10 min a pie del hotel, al lado de la NBC' },
-      { n: 44, t: '10:45', nota: 'Entrada con hora (30 Rockefeller Plaza, al lado). Unos 80 min; menores de 8 años no' },
-      { n: 56, t: '12:30', d: 65, nota: 'Metro B/D/F/M de 47–50 Sts a 34 St–Herald Sq (2 paradas)' },
+      { n: 94, t: '09:00', d: 30, nota: 'Desayuno: banana pudding, cupcakes, muffins y café, sobre todo para llevar. A 10 min a pie del hotel, al lado de la NBC' },
+      { n: 44, t: '09:45', nota: 'Entrada con hora (30 Rockefeller Plaza, al lado). Unos 80 min; menores de 8 años no' },
+      { n: 56, t: '11:30', d: 65, nota: 'Metro B/D/F/M de 47–50 Sts a 34 St–Herald Sq (2 paradas)' },
+      { n: 86, t: '12:45', d: 45, nota: '31st St con la 6th Ave, al lado de Macy\'s' },
       { n: 64, t: '13:50', nota: 'Comida al vuelo: carrito halal de la calle 45 con la 6th Ave (metro B/D/F/M a 42 St–Bryant Park)' },
       { n: 89, t: '14:15', alt: [22], nota: 'Entrada con hora (160 W 45th St, a 2 min). Última entrada a las 17:00' },
       { n: 55, t: '15:45', d: 45, nota: 'Por Times Square de día; el hotel queda a 7 min a pie' }

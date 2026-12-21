@@ -181,7 +181,7 @@ META = {
              notas={4: "Lunes a jueves cierra de 14:30 a 17:00", 5: "Lunes a jueves cierra de 14:30 a 17:00",
                     6: "Lunes a jueves cierra de 14:30 a 17:00", 7: "Lunes a jueves cierra de 14:30 a 17:00"}),
     93: dict(dur=50,  h="08:00-22:00", meal=["des", "com"]),
-    94: dict(dur=30,  h="09:00-21:00", meal=["des", "snk"]),
+    94: dict(dur=30,  h="08:00-22:00", meal=["des", "snk"]),
     95: dict(dur=60,  h=week("11:00-20:00", "11:00-20:00", "11:00-22:00", "11:00-22:00",
                              "11:00-22:00", "11:00-22:00", "11:00-20:00"), meal=["com", "cen"]),
 }
