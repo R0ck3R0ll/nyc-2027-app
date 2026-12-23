@@ -147,14 +147,66 @@
   checkStorage();
   document.addEventListener('visibilitychange', function () { if (!document.hidden && storeOk === false) checkStorage(); });
   function isInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+
+  /* ---------- primer paso automático: navegador adecuado e instalación ----------
+     - Samsung en otro navegador (Chrome): pasa a Samsung Internet (con un botón de respaldo si el salto se bloquea),
+       para que borrar los datos de Chrome no afecte a la app. El enlace del viaje (?v=) viaja con el salto.
+     - Android: botón «Instalar app» (beforeinstallprompt). iPhone: pasos de «Añadir a pantalla de inicio». */
+  var UA = navigator.userAgent || '';
+  var isIOS = /iPhone|iPad|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(UA);
+  var inSamsungBrowser = /SamsungBrowser/.test(UA);
+  var isSamsung = /SAMSUNG|SM-[A-Z0-9]/.test(UA);    // Chrome oculta el modelo en el UA: se pregunta abajo
+  var startLink = location.search;                    // sync.js quita ?v= de la barra al conectar
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; render(); });
+  window.addEventListener('appinstalled', function () { installEvt = null; toast('App instalada: ábrela desde su icono'); render(); });
+  function sbIntent() {
+    var u = location.host + location.pathname + startLink;
+    return 'intent://' + u + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.sec.android.app.sbrowser;end';
+  }
+  function wantSamsung() {
+    return isAndroid && isSamsung && !inSamsungBrowser && !isInstalled() && localStorage.getItem('nyc27.stayHere') !== '1';
+  }
+  function trySamsung() {
+    // solo una vez por apertura, y solo si aún no se ha entrado en este navegador
+    if (!wantSamsung() || S.me || sessionStorage.getItem('nyc27.sbTried')) return;
+    sessionStorage.setItem('nyc27.sbTried', '1');
+    location.href = sbIntent();
+  }
+  if (isSamsung) trySamsung();
+  else if (isAndroid && !inSamsungBrowser && navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+    navigator.userAgentData.getHighEntropyValues(['model']).then(function (v) {
+      if (/^SM-|samsung/i.test(v.model || '')) { isSamsung = true; trySamsung(); render(); }
+    }).catch(function () {});
+  }
+  document.addEventListener('click', function (ev) {
+    if (ev.target.closest('#goSamsung')) location.href = sbIntent();
+    if (ev.target.closest('#stayHere')) { localStorage.setItem('nyc27.stayHere', '1'); if (!S.tripId && startLink) location.href = location.pathname + startLink; else render(); }
+    if (ev.target.closest('#instalar') && installEvt) { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; render(); }); }
+  });
+  // Tarjeta de preparación del móvil (bienvenida y Programa). always: también en Opciones/Viaje, sin «ocultar».
   function storageCard(always) {
-    if (storeOk !== false) return always && storeOk ? '<p class="small muted" style="margin:8px 0 0">✓ Los datos de este móvil están protegidos.</p>' : '';
-    if (!always && S.ui.storeHide && Date.now() - S.ui.storeHide < 3 * 864e5) return '';
-    return '<div class="card pad" style="margin:10px 0"><p class="warn w-warn" style="margin:0">Este móvil puede borrar los datos de la app (tu nombre, tu checklist y los PDF).</p>' +
-      '<p class="small" style="margin:8px 0 0">' + (isInstalled()
-        ? 'Abre la app siempre desde su icono. Si sigue saliendo este aviso: Ajustes de Android › Aplicaciones › Chrome › Batería: «Sin restricciones», y no uses apps de limpieza con Chrome.'
-        : 'Instálala: en Chrome, menú ⋮ › «Añadir a pantalla de inicio» › «Instalar». Después ábrela siempre desde el icono.') + '</p>' +
-      (always ? '' : '<div class="row-btns" style="margin-top:10px"><button class="btn ghost small" id="storeHide">Ocultar unos días</button></div>') + '</div>';
+    var body = '';
+    if (wantSamsung()) {
+      body = '<p class="warn w-warn" style="margin:0">Usa la app en Samsung Internet: así no se borra al limpiar los datos de Chrome.</p>' +
+        '<div class="row-btns" style="margin-top:10px"><button class="btn yellow" id="goSamsung">Abrir en Samsung Internet</button><button class="btn ghost small" id="stayHere">Seguir aquí</button></div>';
+    } else if (!isInstalled() && installEvt) {
+      body = '<p class="warn w-warn" style="margin:0">Instala la app: así el móvil guarda tu nombre, tu checklist y los PDF.</p>' +
+        '<div class="row-btns" style="margin-top:10px"><button class="btn yellow" id="instalar">Instalar app</button></div>';
+    } else if (!isInstalled() && isIOS) {
+      body = '<p class="warn w-warn" style="margin:0">Instala la app: así el iPhone guarda tu nombre, tu checklist y los PDF.</p>' +
+        '<p class="small" style="margin:8px 0 0">En Safari: botón Compartir (cuadrado con flecha) › «Añadir a pantalla de inicio» › «Añadir». Después ábrela siempre desde el icono.</p>';
+    } else if (!isInstalled()) {
+      body = '<p class="warn w-warn" style="margin:0">Instala la app: menú del navegador › «Añadir a pantalla de inicio». Después ábrela siempre desde el icono.</p>';
+    } else if (storeOk === false && isAndroid) {
+      body = '<p class="warn w-warn" style="margin:0">Este móvil puede borrar los datos de la app (tu nombre, tu checklist y los PDF).</p>' +
+        '<p class="small" style="margin:8px 0 0">No borres «Cookies y datos de sitios» de este navegador, y no uses apps de limpieza con él.</p>';
+    }
+    if (!body) return always && isInstalled() ? '<p class="small muted" style="margin:8px 0 0">✓ App instalada' + (storeOk ? ' y datos protegidos' : '') + '.</p>' : '';
+    if (!always && S.me && S.ui.storeHide && Date.now() - S.ui.storeHide < 3 * 864e5) return '';
+    return '<div class="card pad" style="margin:10px 0">' + body +
+      (always || !S.me ? '' : '<div class="row-btns" style="margin-top:8px"><button class="btn ghost small" id="storeHide">Ocultar unos días</button></div>') + '</div>';
   }
 
   /* ---------- bienvenida: solo el nombre ---------- */
@@ -172,8 +224,9 @@
       (welcomeAsk === 'create' ? '<button class="btn ghost full" id="crear" style="margin-top:10px">Crear un viaje nuevo</button>' +
         '<p class="small muted" style="margin-top:6px">Solo si quieres empezar un viaje desde cero: no tendrá los planes ni a las demás personas.</p>' : '') +
       (st === 'notfound' ? '<p class="warn w-error" style="margin-top:14px">El enlace no corresponde a ningún viaje. Pide de nuevo la invitación a Carlo.</p>' : '') +
-      (!hasLink && st !== 'connecting' ? '<p class="small muted" style="margin-top:18px">Para entrar, abre el enlace del viaje que ha mandado Carlo.</p>' : '') +
-      '</div>';
+      (!hasLink && st !== 'connecting' ? '<label class="f" style="margin-top:22px">Enlace del viaje</label><input type="url" id="enlace" placeholder="Pega aquí el enlace que ha mandado Carlo">' +
+        '<div style="height:10px"></div><button class="btn ghost full" id="usarEnlace">Usar este enlace</button>' : '') +
+      '</div>' + storageCard();
     $('#app').innerHTML = html;
     var inp = $('#nombre');
     inp.onkeydown = function (e) { if (e.key === 'Enter') $('#entrar').click(); };
@@ -203,6 +256,11 @@
       }).catch(function (e) { busy = false; welcomeAsk = e && e.ask || null; welcomeMsg = e && e.msg ? e.msg : 'No se ha podido entrar: ' + (e && (e.code || e.message) || e); render(); });
     }
     $('#entrar').onclick = function () { go(); };
+    if ($('#usarEnlace')) $('#usarEnlace').onclick = function () {
+      var m = /[?&]v=([A-Za-z0-9]{20,})/.exec($('#enlace').value || '');
+      if (!m) { welcomeMsg = 'Ese enlace no es el del viaje. Cópialo entero del mensaje de Carlo.'; render(); return; }
+      location.href = location.pathname + '?v=' + m[1];
+    };
     if ($('#forzar')) $('#forzar').onclick = function () { go('force'); };
     if ($('#crear')) $('#crear').onclick = function () { go('create'); };
   }
