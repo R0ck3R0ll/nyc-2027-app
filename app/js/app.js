@@ -161,13 +161,25 @@
   var installEvt = null;
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; render(); });
   window.addEventListener('appinstalled', function () { installEvt = null; toast('App instalada: ábrela desde su icono'); render(); });
-  function sbIntent() {
+  // Navegadores de Android a los que se puede pasar el enlace (una web no puede ver cuáles están instalados)
+  var BROWSERS = [
+    { id: 'samsung', nombre: 'Samsung Internet', pkg: 'com.sec.android.app.sbrowser', re: /SamsungBrowser/ },
+    { id: 'chrome', nombre: 'Chrome', pkg: 'com.android.chrome', re: /Chrome\//, not: /SamsungBrowser|EdgA|OPR|Firefox/ },
+    { id: 'firefox', nombre: 'Firefox', pkg: 'org.mozilla.firefox', re: /Firefox\// },
+    { id: 'edge', nombre: 'Edge', pkg: 'com.microsoft.emmx', re: /EdgA/ }
+  ];
+  var curBrowser = BROWSERS.filter(function (b) { return b.re.test(UA) && !(b.not && b.not.test(UA)); })[0] || null;
+  function intentFor(pkg) {
     var u = location.host + location.pathname + startLink;
-    return 'intent://' + u + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=com.sec.android.app.sbrowser;end';
+    // si no está instalado, se abre su ficha de Google Play para instalarlo
+    var fb = 'https://play.google.com/store/apps/details?id=' + pkg;
+    return 'intent://' + u + '#Intent;scheme=' + location.protocol.replace(':', '') + ';package=' + pkg + ';S.browser_fallback_url=' + encodeURIComponent(fb) + ';end';
   }
+  function sbIntent() { return intentFor('com.sec.android.app.sbrowser'); }
   function wantSamsung() {
     return isAndroid && isSamsung && !inSamsungBrowser && !isInstalled() && localStorage.getItem('nyc27.stayHere') !== '1';
   }
+  function wantChooser() { return isAndroid && !isInstalled() && localStorage.getItem('nyc27.stayHere') !== '1'; }
   function trySamsung() {
     // solo una vez por apertura, y solo si aún no se ha entrado en este navegador
     if (!wantSamsung() || S.me || sessionStorage.getItem('nyc27.sbTried')) return;
@@ -182,6 +194,8 @@
   }
   document.addEventListener('click', function (ev) {
     if (ev.target.closest('#goSamsung')) location.href = sbIntent();
+    var gb = ev.target.closest('[data-browser]');
+    if (gb) location.href = intentFor(gb.getAttribute('data-browser'));
     if (ev.target.closest('#stayHere')) { localStorage.setItem('nyc27.stayHere', '1'); if (!S.tripId && startLink) location.href = location.pathname + startLink; else render(); }
     if (ev.target.closest('#instalar') && installEvt) { installEvt.prompt(); installEvt.userChoice.then(function () { installEvt = null; render(); }); }
   });
@@ -191,6 +205,12 @@
     if (wantSamsung()) {
       body = '<p class="warn w-warn" style="margin:0">Usa la app en Samsung Internet: así no se borra al limpiar los datos de Chrome.</p>' +
         '<div class="row-btns" style="margin-top:10px"><button class="btn yellow" id="goSamsung">Abrir en Samsung Internet</button><button class="btn ghost small" id="stayHere">Seguir aquí</button></div>';
+    } else if (wantChooser()) {
+      body = '<p class="warn w-warn" style="margin:0">¿En qué navegador quieres usar la app? Elige uno cuyos datos no borres.</p>' +
+        '<div class="row-btns" style="margin-top:10px;flex-wrap:wrap">' + BROWSERS.filter(function (b) { return b !== curBrowser; }).map(function (b) {
+          return '<button class="btn ghost small" data-browser="' + b.pkg + '">' + b.nombre + '</button>';
+        }).join('') + '<button class="btn yellow small" id="stayHere">Seguir en ' + (curBrowser ? curBrowser.nombre : 'este navegador') + '</button></div>' +
+        '';
     } else if (!isInstalled() && installEvt) {
       body = '<p class="warn w-warn" style="margin:0">Instala la app: así el móvil guarda tu nombre, tu checklist y los PDF.</p>' +
         '<div class="row-btns" style="margin-top:10px"><button class="btn yellow" id="instalar">Instalar app</button></div>';
