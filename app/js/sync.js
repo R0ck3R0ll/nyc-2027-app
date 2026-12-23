@@ -40,7 +40,8 @@ const API = {
     return id;
   },
   // Entrar con un nombre de la lista: 'ok' | 'taken' | 'offline' | 'notrip'
-  async claim(name) {
+  // force: volver a entrar con un nombre que figura en otro móvil (p. ej. si este perdió sus datos)
+  async claim(name, force) {
     await authReady;
     if (!tid) return 'notrip';
     const key = C.nameKey(name);
@@ -48,7 +49,7 @@ const API = {
     let snap;
     try { snap = await getDocFromServer(ref); } catch (e) { return 'offline'; }
     const cur = snap.exists() ? snap.data().uid : null;
-    if (cur && cur !== user.uid) return 'taken';
+    if (cur && cur !== user.uid && !force) return 'taken';
     if (cur !== user.uid) {
       try { await setDoc(ref, { uid: user.uid, name: C.persona(name).nombre, at: Date.now() }); }
       catch (e) { return e && e.code === 'permission-denied' ? 'taken' : 'offline'; }

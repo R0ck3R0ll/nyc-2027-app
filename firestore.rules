@@ -37,7 +37,8 @@ service cloud.firestore {
           && (!('alt' in request.resource.data) || (request.resource.data.alt is list && request.resource.data.alt.size() <= 10));
         allow delete: if signedIn() && tripAfter(t);
       }
-      // Un nombre de la lista solo puede estar en un móvil. Se reserva si está libre (o liberado);
+      // Un nombre de la lista solo puede estar en un móvil. Se reserva si está libre (o liberado), o se
+      // recupera desde un móvil nuevo (quien tiene el enlace del viaje y dice ser esa persona; el otro móvil sale);
       // solo el organizador (Carlo) puede liberarlo poniendo uid a null.
       match /claims/{key} {
         allow read: if signedIn();
@@ -45,7 +46,7 @@ service cloud.firestore {
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.keys().hasOnly(['uid', 'name', 'at']);
         allow update: if signedIn() && request.resource.data.keys().hasOnly(['uid', 'name', 'at'])
-          && ((resource.data.uid == null && request.resource.data.uid == request.auth.uid)
+          && (request.resource.data.uid == request.auth.uid
               || (request.resource.data.uid == null && isOrganizer(t)));
         allow delete: if false;
       }

@@ -131,10 +131,34 @@
     var t = ev.target.closest('[data-tab]');
     if (t) { ST.setUi({ view: t.getAttribute('data-tab') }); window.scrollTo(0, 0); }
     if (ev.target.closest('#bell')) openNotifs();
+    if (ev.target.closest('#storeHide')) ST.setUi({ storeHide: Date.now() });
   });
 
+  /* ---------- datos protegidos: si el navegador no protege el almacenamiento, Android puede borrarlo
+     todo (nombre, checklist personal, PDF). Instalada como app, Chrome lo protege. ---------- */
+  var storeOk = null;   // null: sin comprobar · true/false
+  function checkStorage() {
+    if (!(navigator.storage && navigator.storage.persisted)) return;
+    navigator.storage.persisted().then(function (v) {
+      if (v) return v;
+      return navigator.storage.persist ? navigator.storage.persist() : v;
+    }).then(function (v) { if (storeOk !== !!v) { storeOk = !!v; if (S.me) render(); } }).catch(function () {});
+  }
+  checkStorage();
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && storeOk === false) checkStorage(); });
+  function isInstalled() { return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true; }
+  function storageCard(always) {
+    if (storeOk !== false) return always && storeOk ? '<p class="small muted" style="margin:8px 0 0">✓ Los datos de este móvil están protegidos.</p>' : '';
+    if (!always && S.ui.storeHide && Date.now() - S.ui.storeHide < 3 * 864e5) return '';
+    return '<div class="card pad" style="margin:10px 0"><p class="warn w-warn" style="margin:0">Este móvil puede borrar los datos de la app (tu nombre, tu checklist y los PDF).</p>' +
+      '<p class="small" style="margin:8px 0 0">' + (isInstalled()
+        ? 'Abre la app siempre desde su icono. Si sigue saliendo este aviso: Ajustes de Android › Aplicaciones › Chrome › Batería: «Sin restricciones», y no uses apps de limpieza con Chrome.'
+        : 'Instálala: en Chrome, menú ⋮ › «Añadir a pantalla de inicio» › «Instalar». Después ábrela siempre desde el icono.') + '</p>' +
+      (always ? '' : '<div class="row-btns" style="margin-top:10px"><button class="btn ghost small" id="storeHide">Ocultar unos días</button></div>') + '</div>';
+  }
+
   /* ---------- bienvenida: solo el nombre ---------- */
-  var busy = false, welcomeMsg = '';
+  var busy = false, welcomeMsg = '', welcomeAsk = null;   // welcomeAsk: 'create' | 'force' (pide confirmar)
   function renderWelcome() {
     var st = S.sync.status;
     var hasLink = !!S.tripId || !!new URLSearchParams(location.search).get('v');
@@ -143,15 +167,19 @@
       '<label class="f">Tu nombre</label><input type="text" id="nombre" autocomplete="given-name" autocapitalize="words" placeholder="Nombre">' +
       '<div style="height:16px"></div><button class="btn yellow full" id="entrar"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Entrando…' : 'Entrar') + '</button>' +
       (welcomeMsg ? '<p class="warn w-error" style="margin-top:14px">' + esc(welcomeMsg) + '</p>' : '') +
+      (welcomeAsk === 'force' ? '<button class="btn ghost full" id="forzar" style="margin-top:10px">Soy yo: entrar en este móvil</button>' +
+        '<p class="small muted" style="margin-top:6px">El otro móvil (o la sesión que se perdió) saldrá de la app.</p>' : '') +
+      (welcomeAsk === 'create' ? '<button class="btn ghost full" id="crear" style="margin-top:10px">Crear un viaje nuevo</button>' +
+        '<p class="small muted" style="margin-top:6px">Solo si quieres empezar un viaje desde cero: no tendrá los planes ni a las demás personas.</p>' : '') +
       (st === 'notfound' ? '<p class="warn w-error" style="margin-top:14px">El enlace no corresponde a ningún viaje. Pide de nuevo la invitación a Carlo.</p>' : '') +
       (!hasLink && st !== 'connecting' ? '<p class="small muted" style="margin-top:18px">Para entrar, abre el enlace del viaje que ha mandado Carlo.</p>' : '') +
       '</div>';
     $('#app').innerHTML = html;
     var inp = $('#nombre');
     inp.onkeydown = function (e) { if (e.key === 'Enter') $('#entrar').click(); };
-    $('#entrar').onclick = function () {
+    function go(mode) {
       var p = C.persona(inp.value);
-      welcomeMsg = '';
+      welcomeMsg = ''; welcomeAsk = null;
       if (!p) { welcomeMsg = 'Ese nombre no está en la lista del viaje.'; render(); return; }
       var api = window.SYNC_API;
       if (!api || !api.enabled()) { welcomeMsg = 'La app no ha terminado de cargar. Inténtalo de nuevo.'; render(); return; }
@@ -161,16 +189,22 @@
         setTimeout(function () { rej({ msg: 'Hace falta conexión a internet para entrar la primera vez.' }); }, 10000);
       });
       started.then(function () {
-        return api.tripId() ? null : (p.org ? api.create() : Promise.reject({ msg: 'Abre el enlace del viaje que ha mandado Carlo.' }));
-      }).then(function () { return api.claim(p.nombre); }).then(function (r) {
+        if (api.tripId()) return null;
+        // Nunca se crea un viaje sin confirmarlo: si se han borrado los datos del móvil, lo normal es volver a abrir el enlace
+        if (p.org && mode === 'create') return api.create();
+        return Promise.reject(p.org ? { msg: 'Este móvil no tiene guardado el viaje. Abre el enlace del viaje (el que enviaste al grupo) para volver a entrar.', ask: 'create' }
+                                    : { msg: 'Abre el enlace del viaje que ha mandado Carlo.' });
+      }).then(function () { return api.claim(p.nombre, mode === 'force'); }).then(function (r) {
         busy = false;
         if (r === 'ok') { welcomeMsg = ''; ST.setMe({ name: p.nombre, fam: p.fam }); api.watchShared(); askNotifPermission(); return; }
-        welcomeMsg = r === 'taken' ? p.nombre + ' ya ha entrado desde otro móvil. Si es un error, pide a Carlo que libere tu nombre.'
-          : r === 'offline' ? 'Hace falta conexión a internet para entrar la primera vez.'
-          : 'Abre el enlace del viaje que ha mandado Carlo.';
+        if (r === 'taken') { welcomeMsg = p.nombre + ' ya ha entrado desde otro móvil. Si eres tú y este móvil ha perdido los datos, puedes volver a entrar.'; welcomeAsk = 'force'; }
+        else welcomeMsg = r === 'offline' ? 'Hace falta conexión a internet para entrar la primera vez.' : 'Abre el enlace del viaje que ha mandado Carlo.';
         render();
-      }).catch(function (e) { busy = false; welcomeMsg = e && e.msg ? e.msg : 'No se ha podido entrar: ' + (e && (e.code || e.message) || e); render(); });
-    };
+      }).catch(function (e) { busy = false; welcomeAsk = e && e.ask || null; welcomeMsg = e && e.msg ? e.msg : 'No se ha podido entrar: ' + (e && (e.code || e.message) || e); render(); });
+    }
+    $('#entrar').onclick = function () { go(); };
+    if ($('#forzar')) $('#forzar').onclick = function () { go('force'); };
+    if ($('#crear')) $('#crear').onclick = function () { go('create'); };
   }
 
   /* ---------- preguntar a quién afecta un cambio ---------- */
@@ -274,7 +308,7 @@
     var list = visibleBlocks(day);
     var r = an.resumen;
     var html = header('Programa', esc(S.me.name));
-    html += '<main>' + dayChips(day, 'data-day');
+    html += '<main>' + storageCard() + dayChips(day, 'data-day');
     html += '<div class="dayhead"><div><h2>' + d.largo + '</h2><div class="meta">' +
       (r.first != null ? C.fmt(r.first) + '–' + C.fmt(r.last) + ' · ' + C.durTxt(r.activo) + ' de actividad · ' + C.durTxt(r.traslados) + ' de traslados' : 'Día vacío') +
       '</div></div></div>';
@@ -1117,7 +1151,7 @@
       if (api && api.tripId()) html += '<div class="row-btns" style="margin-top:12px"><button class="btn yellow" id="invitar">' + I.share + ' Enviar el enlace del viaje</button></div>';
       html += '<div class="small muted" style="margin-top:8px">Sincronización: ' + esc({ online: 'conectada', offline: 'sin conexión (los cambios se guardan y se suben al volver)', connecting: 'conectando…', off: 'desactivada', notrip: 'sin viaje', notfound: 'viaje no encontrado', error: 'error' }[S.sync.status] || S.sync.status) + (S.sync.error ? ' · ' + esc(S.sync.error) : '') + '</div></div>';
     }
-    html += '<h2 class="sec">Ajustes</h2><div class="card pad"><label class="f" style="margin-top:0">Apariencia</label>' + themeHtml() + '<div class="small" style="margin-top:12px">' + notifPermHtml() + '</div></div>';
+    html += '<h2 class="sec">Ajustes</h2><div class="card pad"><label class="f" style="margin-top:0">Apariencia</label>' + themeHtml() + '<div class="small" style="margin-top:12px">' + notifPermHtml() + '</div>' + storageCard(true) + '</div>';
     html += '<h2 class="sec">Sin conexión</h2>' + offlineHtml() + CREDITOS + '</main>';
     $('#app').innerHTML = html;
     wireGroupedChecklist('ckShared', sharedItems, function (it) { ST.putShared(it); });
@@ -1139,7 +1173,7 @@
     var mc = S.mycheck || { on: false, items: [] };
     var html = header('Opciones', esc(S.me.name));
     html += '<main>';
-    html += '<h2 class="sec">Tú</h2><div class="card pad">Has entrado como <b>' + esc(S.me.name) + '</b>.<p class="small muted" style="margin:6px 0 0">Si cambias de móvil, pide a Carlo que libere tu nombre.</p></div>';
+    html += '<h2 class="sec">Tú</h2><div class="card pad">Has entrado como <b>' + esc(S.me.name) + '</b>.<p class="small muted" style="margin:6px 0 0">Si cambias de móvil o se borran los datos, vuelve a entrar con tu nombre desde el enlace del viaje.</p>' + storageCard(true) + '</div>';
     html += '<h2 class="sec">Apariencia</h2><div class="card pad">' + themeHtml() + '<div class="small" style="margin-top:12px">' + notifPermHtml() + '</div></div>';
     html += '<h2 class="sec">Mi checklist pre-viaje</h2><div class="card pad">' +
       '<label class="toggle" style="margin:0"><input type="checkbox" id="mcOn" ' + (mc.on ? 'checked' : '') + '> Usar mi checklist</label>' +
