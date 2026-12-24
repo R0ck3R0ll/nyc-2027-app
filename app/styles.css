@@ -143,7 +143,7 @@ h2.sec { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; colo
 .badge.I { color: var(--err); } .badge.done { color: var(--ok); } .badge.plan { color: var(--info); }
 .empty { text-align: center; padding: 28px 16px; color: var(--muted); }
 .empty .big { font-size: 17px; font-weight: 700; color: var(--ink); margin-bottom: 6px; }
-input[type=text], input[type=time], input[type=number], input[type=search], select, textarea {
+input[type=text], input[type=time], input[type=date], input[type=number], input[type=search], select, textarea {
   width: 100%; border: 1.5px solid var(--line); background: var(--card); border-radius: 10px; padding: 10px 11px; font-size: 15px;
 }
 textarea { min-height: 70px; resize: vertical; }

@@ -11,7 +11,8 @@ Funciona sin conexión y sincroniza el programa entre todos los móviles con Fir
 | Sugerencias | Planes conjuntos (días 2–6: día completo; el 6, también mañana y tarde), planes de familia (cada móvil ve los de la suya) e itinerarios en tres niveles; quitan lo ya visitado o programado y respetan lo que ya hay en el día |
 | Lugares | Banco de las 95 fichas con filtros (imprescindibles de tu familia / otras opciones, estado, categoría, abierto tal día) |
 | Ahora | Qué se puede hacer desde donde estáis con el tiempo libre hasta el siguiente compromiso |
-| Viaje | Hotel, vuelos, reservas del programa, grupo e invitación, fotos sin conexión |
+| Viaje | Hotel, vuelos, checklist y reservas del programa, grupo e invitación, fotos sin conexión. Carlo y María ven los de su reserva; Santi y Pilar, los que lee la app del documento de viaje que cargue cualquiera de los dos |
+| Documentos | PDF guardados en el móvil (Carlo, Santi y Pilar). Los de Carlo no salen de su móvil; los de Santi y Pilar pasan de uno a otro cifrados de extremo a extremo y se borran del servidor al recibirlos (`app/js/docsync.js`). Al añadir Santi o Pilar el documento de viaje de Voyage Privé, se rellena su pestaña Viaje (`app/js/viajedoc.js`, con PDF.js en `app/lib/`) y se añade su salida al aeropuerto al programa |
 
 ## Sincronización en dos niveles
 
@@ -31,6 +32,7 @@ Cada familia tiene su propia lista (`IMP` en `tools/meta.py`); cada móvil ve ma
   - `js/store.js`, `js/sync.js` — estado local y Firestore · `js/app.js` — interfaz · `sw.js` — sin conexión
   - `js/config.js` — `firebaseConfig` del proyecto
 - `tools/` — `meta.py` (duración, horarios por día, funciones, comidas), `build_data.py`, JSON de la Fase 3
+- `tools/test_viajedoc.js` — prueba del lector del documento de viaje, con datos inventados
 - `firestore.rules`, `firebase.json`, `.github/workflows/deploy.yml` — publicación automática al hacer push a `main`
 
 ## Regenerar los datos

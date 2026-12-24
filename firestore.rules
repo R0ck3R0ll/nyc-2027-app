@@ -51,8 +51,42 @@ service cloud.firestore {
         allow delete: if false;
       }
       // Checklist común de Carlo y María
-      match /shared/{id} {
+      match /shared/checklist {
         allow read, write: if signedIn() && (isPerson(t, 'carlo') || isPerson(t, 'maria'));
+      }
+      // Vuelos y hotel de Santi y Pilar (sin localizador ni datos personales)
+      match /shared/viaje-b {
+        allow read, write: if signedIn() && (isPerson(t, 'santi') || isPerson(t, 'pilar'));
+      }
+      // Paso de PDF entre Santi y Pilar: claves públicas y datos cifrados, que se borran al recibirlos
+      function esB() { return isPerson(t, 'santi') || isPerson(t, 'pilar'); }
+      // Checklist de Santi y Pilar, punto a punto: un cambio más antiguo no pisa a otro más reciente
+      match /ckb/{id} {
+        allow read: if signedIn() && esB();
+        allow create, update: if signedIn() && esB() && id.size() <= 40
+          && request.resource.data.keys().hasOnly(['id', 'cat', 'txt', 'done', 'del', 'at', 'by'])
+          && request.resource.data.txt is string && request.resource.data.txt.size() <= 500
+          && request.resource.data.at is int
+          && (resource == null || request.resource.data.at >= resource.data.at);
+        allow delete: if false;
+      }
+      match /claves/{k} {
+        allow read: if signedIn() && esB();
+        allow create, update: if signedIn() && k in ['santi', 'pilar'] && isPerson(t, k)
+          && request.resource.data.keys().hasOnly(['pub', 'uid', 'at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.pub is string && request.resource.data.pub.size() < 200;
+        allow delete: if false;
+      }
+      match /paso/{id} {
+        allow read, delete: if signedIn() && esB();
+        allow create, update: if signedIn() && esB()
+          && request.resource.data.keys().hasOnly(['a', 'para', 'pub', 'iv', 'n', 'at'])
+          && request.resource.data.n is int && request.resource.data.n <= 20;
+        match /trozos/{i} {
+          allow read, delete: if signedIn() && esB();
+          allow create, update: if signedIn() && esB() && request.resource.data.keys().hasOnly(['d']);
+        }
       }
       match /notifs/{id} {
         allow read: if signedIn();

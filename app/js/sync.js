@@ -8,7 +8,7 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged, connectAuthEmulator } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {
   initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
-  doc, setDoc, deleteDoc, getDocFromServer, collection, onSnapshot, writeBatch, serverTimestamp,
+  doc, setDoc, deleteDoc, getDocFromServer, where, Bytes, collection, onSnapshot, writeBatch, serverTimestamp,
   query, orderBy, limit, connectFirestoreEmulator
 } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
@@ -66,15 +66,73 @@ const API = {
   delBlock(id) { return deleteDoc(doc(db, 'trips', tid, 'blocks', id)).catch(err); },
   addNotif(n) { return setDoc(doc(db, 'trips', tid, 'notifs', n.id), clean(n)).catch(err); },
   putShared(d) { return setDoc(doc(db, 'trips', tid, 'shared', 'checklist'), clean(d)).catch(err); },
-  // Checklist común: solo Carlo y María lo leen (las reglas lo impiden a los demás)
+  // Paso de los PDF entre Santi y Pilar: solo clave pública y datos ya cifrados (docsync.js)
+  putClave(k, pub) { return setDoc(doc(db, 'trips', tid, 'claves', k), { pub, uid: user.uid, at: Date.now() }); },
+  async putPaso(id, meta, trozos) {
+    for (let i = 0; i < trozos.length; i++) await setDoc(doc(db, 'trips', tid, 'paso', id, 'trozos', String(i)), { d: Bytes.fromUint8Array(trozos[i]) });
+    await setDoc(doc(db, 'trips', tid, 'paso', id), meta);
+  },
+  async getPaso(id, n) {
+    const t = [];
+    for (let i = 0; i < n; i++) t.push((await getDocFromServer(doc(db, 'trips', tid, 'paso', id, 'trozos', String(i)))).data().d.toUint8Array());
+    return new Uint8Array(await new Blob(t).arrayBuffer());
+  },
+  async delPaso(id, n) {
+    const batch = writeBatch(db);
+    for (let i = 0; i < n; i++) batch.delete(doc(db, 'trips', tid, 'paso', id, 'trozos', String(i)));
+    batch.delete(doc(db, 'trips', tid, 'paso', id));
+    await batch.commit();
+  },
+  // Vuelos y hotel de Santi y Pilar, sin el localizador (que solo queda en el móvil que cargó el documento)
+  putViaje(v) {
+    const d = clean(v); delete d.loc; delete d.pend;
+    return setDoc(doc(db, 'trips', tid, 'shared', 'viaje-b'), d).catch(err);
+  },
+  // Un punto de la checklist de Santi y Pilar. Las reglas rechazan un cambio más antiguo que el guardado
+  // (p. ej. hecho sin conexión y subido después): se queda el más reciente
+  putCk(x) {
+    return setDoc(doc(db, 'trips', tid, 'ckb', x.id), clean(x)).catch(e => { if (e.code !== 'permission-denied') err(e); });
+  },
+  // Lo que comparten los adultos de cada familia (las reglas impiden leer lo de la otra)
   watchShared() {
-    if (unsubShared || !tid || !ST.isAdmin()) return;
-    unsubShared = onSnapshot(doc(db, 'trips', tid, 'shared', 'checklist'), s => {
-      if (s.exists() && !s.metadata.hasPendingWrites) ST.applyRemote({ shared: s.data() });
-    }, e => { unsubShared = null; console.warn(e); });
+    if (!tid || !ST.hasViaje()) return;
+    if (unsubShared && watched === ST.S.me.name) return;
+    stopShared();
+    watched = ST.S.me.name;
+    const fallo = e => { unsubShared = null; console.warn(e); };
+    unsubShared = ST.role() === 'viajero'
+      ? onSnapshot(collection(db, 'trips', tid, 'ckb'), q => {
+        const m = {}; q.forEach(s => { m[s.id] = s.data(); });
+        ST.remoteCk(m);
+      }, fallo)
+      : onSnapshot(doc(db, 'trips', tid, 'shared', 'checklist'), s => {
+        if (s.exists() && !s.metadata.hasPendingWrites) ST.applyRemote({ shared: s.data() });
+      }, fallo);
+    if (ST.role() === 'viajero') unsubViaje = onSnapshot(doc(db, 'trips', tid, 'shared', 'viaje-b'), s => {
+      if (s.exists() && !s.metadata.hasPendingWrites) ST.remoteViaje(s.data());
+    }, e => console.warn(e));
+    if (ST.role() === 'viajero') {
+      const yo = C.nameKey(ST.S.me.name);
+      const u1 = onSnapshot(collection(db, 'trips', tid, 'claves'), { includeMetadataChanges: true }, q => {
+        if (q.metadata.fromCache || q.metadata.hasPendingWrites) return;
+        const c = {}; q.forEach(s => { c[s.id] = s.data(); });
+        window.DOCS.onClaves(c);
+      }, e => console.warn(e));
+      const u2 = onSnapshot(query(collection(db, 'trips', tid, 'paso'), where('a', '==', yo)), { includeMetadataChanges: true }, q => {
+        if (!q.metadata.fromCache) window.DOCS.onBuzon(q.docs.map(s => Object.assign({ id: s.id }, s.data())));
+      }, e => console.warn(e));
+      unsubPaso = () => { u1(); u2(); window.DOCS.parar(); };
+    }
   }
 };
-let unsubShared = null;
+let unsubShared = null, unsubViaje = null, unsubPaso = null, watched = '';
+function stopShared() {
+  if (unsubShared) unsubShared();
+  if (unsubViaje) unsubViaje();
+  if (unsubPaso) unsubPaso();
+  unsubShared = unsubViaje = unsubPaso = null;
+}
+
 window.SYNC_API = API;
 
 // Viajes creados antes del 20/12: los fijos del día 7 (check-out y salida) pasan a ser solo de la
@@ -90,7 +148,7 @@ function migrarFijos(blocks) {
 
 function connect(id) {
   unsubs.forEach(u => u()); unsubs = [];
-  if (unsubShared) { unsubShared(); unsubShared = null; }
+  stopShared();
   tid = id; gotTrip = false;
   set({ status: 'connecting', error: '' });
   unsubs.push(onSnapshot(doc(db, 'trips', id), { includeMetadataChanges: true }, snap => {
@@ -122,7 +180,7 @@ function connect(id) {
       else if (c.uid !== user.uid) ST.setMe(null);      // el nombre lo tiene otro móvil
     }
     // Sin nombre guardado (el navegador borró los datos) pero este móvil ya tiene uno reservado: se entra solo
-    if (!me && user && !qs.metadata.fromCache) {
+    if (!me && user && !qs.metadata.fromCache && !qs.metadata.hasPendingWrites) {
       const k = Object.keys(claims).find(k => claims[k] && claims[k].uid === user.uid);
       const p = k && C.persona(claims[k].name || k);
       if (p) { ST.setMe({ name: p.nombre, fam: p.fam }); API.watchShared(); }

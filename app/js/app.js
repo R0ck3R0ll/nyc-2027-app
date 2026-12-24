@@ -107,9 +107,9 @@
       { id: 'banco', nombre: 'Lugares', icon: I.list },
       { id: 'ahora', nombre: 'Ahora', icon: I.now }
     ];
-    if (ST.isAdmin()) t.push({ id: 'viaje', nombre: 'Viaje', icon: I.trip });
+    if (ST.hasViaje()) t.push({ id: 'viaje', nombre: 'Viaje', icon: I.trip });
     else t.push({ id: 'opciones', nombre: 'Opciones', icon: I.gear });
-    if (ST.role() === 'org') t.push({ id: 'docs', nombre: 'Documentos', icon: I.doc });
+    if (ST.role() === 'org' || ST.role() === 'viajero') t.push({ id: 'docs', nombre: 'Documentos', icon: I.doc });
     return t;
   }
   function header(title, sub) {
@@ -1097,11 +1097,38 @@
     ['mov', 'SIM virtual', false], ['mov', 'App probada', false], ['mov', 'Mapas sin conexión', false], ['mov', 'Adaptador tipo A', false],
     ['equ', 'Ropa de frío', false], ['equ', 'Medicación y botiquín', false]
   ].map(function (x, i) { return { id: 'd' + i, cat: x[0], txt: x[1], done: x[2] }; });
+  // Lista inicial de la otra familia: la misma, sin lo que ya tenía hecho la primera
+  var CK_DEFAULT_B = CK_DEFAULT.map(function (it) {
+    return Object.assign({}, it, { done: false, txt: { d0: 'ESTA ×4', d3: 'Seguro de viaje para los 4', d5: 'Documento de viaje cargado en la app' }[it.id] || it.txt });
+  });
   function sharedItems() {
+    if (ST.role() === 'viajero') {
+      // lista inicial + puntos cambiados o añadidos (en el orden en que se añadieron)
+      var m = S.ckb, extra = Object.keys(m).filter(function (k) { return !CK_DEFAULT_B.some(function (d) { return d.id === k; }); }).sort();
+      return CK_DEFAULT_B.map(function (d) { return m[d.id] || d; }).concat(extra.map(function (k) { return m[k]; })).filter(function (x) { return !x.del; });
+    }
     var sh = S.shared;
     if (sh && sh.seeded) return sh.items || [];
     // antes de la primera carga: lista validada + lo que ya hubiera (en «Otros»)
     return CK_DEFAULT.concat(((sh && sh.items) || []).map(function (it) { return Object.assign({ cat: 'otr' }, it); }));
+  }
+  function saveShared(items) {
+    if (ST.role() !== 'viajero') { ST.putShared(items); return; }
+    // solo lo que ha cambiado respecto a lo que hay ahora
+    var antes = {}, ahora = {}, ch = [];
+    sharedItems().forEach(function (x) { antes[x.id] = x; });
+    items.forEach(function (x) {
+      ahora[x.id] = 1;
+      var o = antes[x.id];
+      if (!o || o.txt !== x.txt || !!o.done !== !!x.done) ch.push({ id: x.id, cat: x.cat || 'otr', txt: x.txt, done: !!x.done, del: false });
+    });
+    Object.keys(antes).forEach(function (k) { var o = antes[k]; if (!ahora[k]) ch.push({ id: k, cat: o.cat || 'otr', txt: o.txt, done: !!o.done, del: true }); });
+    if (ch.length) ST.putCk(ch);
+  }
+  function sharedBy() {
+    if (ST.role() !== 'viajero') return S.shared && S.shared.by;
+    var u = Object.keys(S.ckb).map(function (k) { return S.ckb[k]; }).sort(function (a, b) { return b.at - a.at; })[0];
+    return u && u.by;
   }
   function ckRow(it, i) {
     return '<div class="ck-row' + (it.done ? ' on' : '') + '" data-i="' + i + '"><input type="checkbox" ' + (it.done ? 'checked' : '') + ' data-ck="tog">' +
@@ -1132,17 +1159,23 @@
     }).join('') + '</div>';
   }
   function wireRows(box, getItems, save) {
+    var ini = getItems();
     box.querySelectorAll('.ck-row[data-i]').forEach(function (row) {
-      var i = +row.getAttribute('data-i');
-      row.querySelector('[data-ck="tog"]').onchange = function (e) { var it = getItems().slice(); it[i] = Object.assign({}, it[i], { done: e.target.checked }); save(it); };
-      row.querySelector('[data-ck="del"]').onclick = function () { var it = getItems().slice(); it.splice(i, 1); save(it); };
+      // se busca por id: la lista puede haber cambiado desde el otro móvil
+      var i0 = +row.getAttribute('data-i'), id = (ini[i0] || {}).id;
+      function con(fn) {
+        var it = getItems().slice(), i = id ? it.findIndex(function (x) { return x.id === id; }) : i0;
+        if (i >= 0 && it[i]) { fn(it, i); save(it); }
+      }
+      row.querySelector('[data-ck="tog"]').onchange = function (e) { con(function (it, i) { it[i] = Object.assign({}, it[i], { done: e.target.checked }); }); };
+      row.querySelector('[data-ck="del"]').onclick = function () { con(function (it, i) { it.splice(i, 1); }); };
       row.querySelector('[data-ck="edit"]').onclick = function () {
-        var span = row.querySelector('.ck-t');
-        span.outerHTML = '<input type="text" class="ck-t" value="' + esc(getItems()[i].txt) + '">';
+        var span = row.querySelector('.ck-t'), txt0 = span.textContent;
+        span.outerHTML = '<input type="text" class="ck-t" value="' + esc(txt0) + '">';
         var inp = row.querySelector('input.ck-t');
         inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length);
         var done = false;
-        function commit() { if (done) return; done = true; var v = inp.value.trim(); var it = getItems().slice(); if (v) it[i] = Object.assign({}, it[i], { txt: v }); save(it); }
+        function commit() { if (done) return; done = true; var v = inp.value.trim(); con(function (it, i) { if (v && v !== txt0) it[i] = Object.assign({}, it[i], { txt: v }); }); }
         inp.onkeydown = function (e) { if (e.key === 'Enter') commit(); };
         inp.onblur = commit;
       };
@@ -1163,7 +1196,7 @@
     wireRows(box, getItems, save);
     box.querySelectorAll('[data-ckcat]').forEach(function (inp) {
       var cat = inp.getAttribute('data-ckcat');
-      function add() { var v = inp.value.trim(); if (!v) return; save(getItems().concat([{ id: ST.uid('c'), cat: cat, txt: v, done: false }])); }
+      function add() { var v = inp.value.trim(); if (!v) return; inp.value = ''; save(getItems().concat([{ id: ST.uid('c'), cat: cat, txt: v, done: false }])); }
       box.querySelector('[data-ckadd="' + cat + '"]').onclick = add;
       inp.onkeydown = function (e) { if (e.key === 'Enter') add(); };
     });
@@ -1196,29 +1229,134 @@
   }
   var CREDITOS = '<h2 class="sec">Créditos</h2><div class="card pad small muted">Fotos de Wikimedia Commons con licencia libre; autor y licencia en cada ficha. Datos de horarios y precios consultados en octubre de 2026.</div>';
 
-  /* ---------- VIAJE (Carlo y María) ---------- */
+  /* ---------- datos del viaje leídos del documento (Santi y Pilar) ---------- */
+  var DSEM = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+  function diaCorto(iso) { var d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? '' : DSEM[d.getUTCDay()] + ' ' + d.getUTCDate(); }
+  function rutaTxt(trs) {
+    var a = trs[0], z = trs[trs.length - 1];
+    return a.de + ' ' + a.sal.h + ' → ' + trs.slice(0, -1).map(function (t) { return t.a + ' → '; }).join('') + z.a + ' ' + z.lle.h +
+      (z.lle.d !== a.sal.d ? ' (' + diaCorto(z.lle.d) + ')' : '');
+  }
+  function miViajeHtml(h) {
+    var v = ST.miViaje();
+    var boton = '<div class="row-btns" style="margin-top:12px"><button class="btn yellow small" id="irDocs">' + I.doc + (v ? ' Cargar otro documento' : ' Cargar en Documentos') + '</button><button class="btn ghost small" id="mvEdit">' + (v ? 'Corregir' : 'Escribirlo a mano') + '</button></div>';
+    if (!v) return '<h2 class="sec">Hotel y vuelos</h2><div class="card pad"><div>Añade tu documento de viaje de Voyage Privé en la pestaña Documentos y aquí aparecerán tus vuelos y tu hotel.</div>' + boton + '</div>';
+    var ht = v.hotel, html = '';
+    if (ht) {
+      var mismo = C.nameKey(ht.nombre).indexOf(C.nameKey(h.nombre)) >= 0;
+      html += '<h2 class="sec">Hotel</h2><div class="card pad"><b>' + esc(mismo ? h.nombre : ht.nombre) + '</b><div class="muted small">' + esc(mismo ? h.direccion : ht.dir || '') + '</div><div class="small" style="margin-top:6px">' +
+        (ht.ent ? 'Entrada ' + diaCorto(ht.ent) : '') + (ht.sal ? ' · salida ' + diaCorto(ht.sal) : '') + (mismo ? '<br>Check-in desde las 15:00 · check-out hasta las 12:00' : '') + '</div></div>';
+    }
+    html += '<h2 class="sec">Vuelos</h2><div class="card pad small"><dl class="kv">' + [['Ida', v.ida], ['Vuelta', v.vuelta]].map(function (x) {
+      if (!x[1] || !x[1].length) return '<dt>' + x[0] + '</dt><dd class="muted">Sin datos</dd>';
+      return '<dt>' + x[0] + ' · ' + diaCorto(x[1][0].sal.d) + '</dt><dd>' + esc(rutaTxt(x[1])) +
+        (x[1].some(function (t) { return t.num; }) ? '<div class="muted" style="font-weight:400">' + esc(x[1].map(function (t) { return t.num; }).filter(Boolean).join(' · ')) + '</div>' : '') + '</dd>';
+    }).join('') + (v.loc ? '<dt>Localizador</dt><dd>' + esc(v.loc) + '</dd>' : '') + '</dl>' +
+      '<p class="muted" style="margin:8px 0 0">' + (v.src ? 'Leído del documento que cargó ' + esc(v.by) + '. ' : '') + 'Comprueba que coincide con tu reserva. Lo veis Santi y Pilar' + (v.loc ? '; el localizador no se guarda en el servidor' : '') + '.</p>' + boton + '</div>';
+    return html;
+  }
+  // Sube el viaje cargado en este móvil y pone la salida al aeropuerto en el programa (4 h antes del vuelo de vuelta, como la de la otra familia).
+  // Santi y Pilar comparten el bloque: si ya está con la misma hora de vuelo, no se toca.
+  function subirViaje() {
+    var v = ST.miViaje(), api = window.SYNC_API;
+    if (ST.role() !== 'viajero' || !S.miviaje || !S.miviaje.pend || !(api && api.ready()) || S.sync.status !== 'online') return;
+    S.miviaje.pend = false;
+    api.putViaje(S.miviaje);
+    var t = v && v.vuelta && v.vuelta[0];
+    if (t && t.sal && t.sal.d && t.sal.h) {
+      var a = new Date(new Date(t.sal.d + 'T' + t.sal.h + ':00Z').getTime() - 4 * 36e5).toISOString();
+      var dia = DIAS.filter(function (d) { return d.fecha === a.slice(0, 10); })[0];
+      var nota = 'Vuelo a las ' + t.sal.h + ': llegar al aeropuerto hacia las ' + C.fmt((C.toMin(t.sal.h) + 1440 - 180) % 1440);
+      var old = S.blocks['fx-salida-b'];
+      if (dia && !(old && old.day === dia.n && old.note === nota)) {
+        ST.addBlocks([{ id: 'fx-salida-b', day: dia.n, start: a.slice(11, 16), dur: 60, type: 'fixed', title: 'Salida hacia ' + (t.de === 'Nueva York' || !t.de ? 'el aeropuerto' : t.de), note: nota, fixed: true, place: 'hotel', status: 'plan' }], 'B');
+        return;
+      }
+    }
+    ST.emit();
+  }
+  ST.on(subirViaje);
+  // Un documento puede traer solo una parte (p. ej. solo el hotel): lo demás se conserva
+  function mezclarViaje(n) {
+    var o = ST.miViaje() || {};
+    ST.putMiViaje({ ida: n.ida.length ? n.ida : o.ida || [], vuelta: n.vuelta.length ? n.vuelta : o.vuelta || [], loc: n.loc || o.loc || '', hotel: n.hotel || o.hotel || null, src: true });
+  }
+  function editarViaje() {
+    var v = JSON.parse(JSON.stringify(ST.miViaje() || {})), vacio = function () { return { de: '', a: '', num: '', sal: { d: '', h: '' }, lle: { d: '', h: '' } }; };
+    var ed = { ida: v.ida && v.ida.length ? v.ida : [vacio()], vuelta: v.vuelta && v.vuelta.length ? v.vuelta : [vacio()] };
+    var ht = v.hotel || { nombre: '', dir: '', ent: '', sal: '' };
+    function inp(tipo, k, val, ph) { return '<input type="' + tipo + '" data-k="' + k + '" value="' + esc(val || '') + '" placeholder="' + (ph || '') + '" aria-label="' + (ph || '') + '">'; }
+    function par(a, b) { return '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px">' + a + b + '</div>'; }
+    function trHtml(s) {
+      return ed[s].map(function (t, i) {
+        var k = s + '.' + i + '.';
+        return '<div class="card pad" style="margin-bottom:8px">' + par(inp('text', k + 'de', t.de, 'Desde'), inp('text', k + 'a', t.a, 'Hasta')) +
+          '<label class="f">Salida</label>' + par(inp('date', k + 'sal.d', t.sal.d, 'Fecha de salida'), inp('time', k + 'sal.h', t.sal.h, 'Hora de salida')) +
+          '<label class="f">Llegada</label>' + par(inp('date', k + 'lle.d', t.lle.d, 'Fecha de llegada'), inp('time', k + 'lle.h', t.lle.h, 'Hora de llegada')) +
+          par(inp('text', k + 'num', t.num, 'N.º de vuelo'), '<button class="btn ghost small" data-trdel="' + s + '.' + i + '">Quitar tramo</button>') + '</div>';
+      }).join('') + '<button class="btn ghost small" data-tradd="' + s + '">' + I.plus + ' Añadir tramo</button>';
+    }
+    openSheet('Mis vuelos y hotel', '<div id="mvForm"></div>', function (body) {
+      function leer() {
+        body.querySelectorAll('[data-k]').forEach(function (i) {
+          var p = i.getAttribute('data-k').split('.'), o = p[0] === 'ht' ? ht : p[0] === 'v' ? v : ed[p[0]][p[1]], q = p[0] === 'ht' || p[0] === 'v' ? p.slice(1) : p.slice(2);
+          if (q.length === 2) o = o[q.shift()];
+          o[q[0]] = i.value.trim();
+        });
+      }
+      function pinta() {
+        body.querySelector('#mvForm').innerHTML = '<h2 class="sec">Ida</h2>' + trHtml('ida') + '<h2 class="sec">Vuelta</h2>' + trHtml('vuelta') +
+          '<label class="f">Localizador</label>' + inp('text', 'v.loc', v.loc, 'Localizador') +
+          '<h2 class="sec">Hotel</h2>' + inp('text', 'ht.nombre', ht.nombre, 'Nombre') + '<div style="height:6px"></div>' + inp('text', 'ht.dir', ht.dir, 'Dirección') +
+          '<label class="f">Entrada y salida</label>' + par(inp('date', 'ht.ent', ht.ent, 'Entrada'), inp('date', 'ht.sal', ht.sal, 'Salida')) +
+          '<div class="row-btns" style="margin-top:16px"><button class="btn yellow" id="mvOk">Guardar</button>' + (ST.miViaje() ? '<button class="btn ghost" id="mvDel">Borrar estos datos</button>' : '') + '</div>';
+        body.querySelectorAll('[data-tradd]').forEach(function (b) { b.onclick = function () { leer(); ed[b.getAttribute('data-tradd')].push(vacio()); pinta(); }; });
+        body.querySelectorAll('[data-trdel]').forEach(function (b) { b.onclick = function () { leer(); var p = b.getAttribute('data-trdel').split('.'); ed[p[0]].splice(+p[1], 1); pinta(); }; });
+        body.querySelector('#mvOk').onclick = function () {
+          leer();
+          var usado = function (t) { return t.de || t.a || t.num || t.sal.d || t.sal.h || t.lle.d || t.lle.h; };
+          var completo = function (t) { return t.de && t.a && t.sal.d && t.sal.h && t.lle.d && t.lle.h; };
+          var ida = ed.ida.filter(usado), vuelta = ed.vuelta.filter(usado);
+          if (!ida.concat(vuelta).every(completo)) { toast('Faltan datos en algún vuelo'); return; }
+          ST.putMiViaje({ ida: ida, vuelta: vuelta, loc: v.loc || '', hotel: ht.nombre ? ht : null, src: !!v.src });
+          closeSheet(); toast('Viaje guardado');
+        };
+        var del = body.querySelector('#mvDel');
+        if (del) del.onclick = function () { if (confirm('¿Borrar los vuelos y el hotel? Se borran para Santi y Pilar.')) { ST.putMiViaje(null); closeSheet(); } };
+      }
+      pinta();
+    });
+  }
+
+  /* ---------- VIAJE (adultos de cada familia) ---------- */
   function renderViaje() {
     var h = C.TRIP.hotel;
-    var org = ST.role() === 'org';
+    var org = ST.role() === 'org', propio = ST.role() === 'viajero';
     var api = window.SYNC_API;
     var html = header('Viaje', 'Datos generales');
     html += '<main>';
+    if (propio) html += miViajeHtml(h);
+    else {
     html += '<h2 class="sec">Hotel</h2><div class="card pad"><b>' + esc(h.nombre) + '</b><div class="muted small">' + esc(h.direccion) + '</div><div class="small" style="margin-top:6px">Check-in desde las 15:00 · check-out hasta las 12:00</div></div>';
     html += '<h2 class="sec">Vuelos</h2><div class="card pad small"><dl class="kv"><dt>Ida · vie 1</dt><dd>Málaga 11:55 → Múnich → Newark 19:05</dd><dt>Vuelta · jue 7</dt><dd>Newark 22:00 → Zúrich → Málaga 15:30 (vie 8)</dd></dl><p class="muted" style="margin:8px 0 0">Horarios de la reserva de Voyage Privé. Si alguien viaja en otros vuelos, puede ajustar los bloques fijos en el Programa.</p></div>';
+    }
     // reservas
     var need = [];
     ST.blocks().forEach(function (b) {
       var f = b.n != null && C.ficha(b.n);
       if (!f || !f.reserva || f.reserva.tipo === 'no' || b.status === 'skip' || C.extFor(f, C.blockDur(b))) return;
+      if (propio && !C.covers(b.who, S.me.fam)) return;
       need.push({ b: b, f: f });
     });
     need.sort(function (x, y) { return x.b.day - y.b.day || C.blockStart(x.b) - C.blockStart(y.b); });
-    // checklist común por categorías (se sincroniza solo entre Carlo y María); incluye las reservas del programa
+    // checklist común por categorías (se sincroniza solo entre los adultos de la familia); incluye las reservas del programa
     var shared = sharedItems();
     var tot = shared.length + need.length;
     var hechos = shared.filter(function (x) { return x.done; }).length + need.filter(function (x) { return x.b.booking && x.b.booking.ok; }).length;
     html += '<h2 class="sec">Checklist del viaje · ' + hechos + '/' + tot + '</h2><div class="card pad">' + groupedChecklistHtml(shared, need, 'ckShared') +
-      '<p class="small muted" style="margin:8px 0 0">Compartida entre Carlo y María' + (S.shared && S.shared.by ? ' · último cambio: ' + esc(S.shared.by) : '') + '.</p></div>';
+      '<p class="small muted" style="margin:8px 0 0">Compartida entre ' + (propio ? 'Santi y Pilar' : 'Carlo y María') + (sharedBy() ? ' · último cambio: ' + esc(sharedBy()) : '') + '.</p></div>';
+    // la checklist personal que tuviera antes de tener esta pestaña
+    if (propio && S.mycheck.items && S.mycheck.items.length) html += '<h2 class="sec">Mi checklist</h2><div class="card pad">' + checklistHtml(S.mycheck.items, 'ckMine') + '<p class="small muted" style="margin:8px 0 0">Solo se guarda en este móvil.</p></div>';
     // grupo (solo Carlo)
     if (org) {
       html += '<h2 class="sec">Grupo</h2><div class="card pad">' + C.TRIP.personas.map(function (p) {
@@ -1232,7 +1370,10 @@
     html += '<h2 class="sec">Ajustes</h2><div class="card pad"><label class="f" style="margin-top:0">Apariencia</label>' + themeHtml() + '<div class="small" style="margin-top:12px">' + notifPermHtml() + '</div>' + storageCard(true) + '</div>';
     html += '<h2 class="sec">Sin conexión</h2>' + offlineHtml() + CREDITOS + '</main>';
     $('#app').innerHTML = html;
-    wireGroupedChecklist('ckShared', sharedItems, function (it) { ST.putShared(it); });
+    wireGroupedChecklist('ckShared', sharedItems, saveShared);
+    wireChecklist('ckMine', function () { return S.mycheck.items || []; }, function (it) { ST.putMycheck({ items: it }); });
+    if ($('#irDocs')) $('#irDocs').onclick = function () { ST.setUi({ view: 'docs' }); window.scrollTo(0, 0); };
+    if ($('#mvEdit')) $('#mvEdit').onclick = editarViaje;
     document.querySelectorAll('[data-release]').forEach(function (bt) { bt.onclick = function () {
       var k = bt.getAttribute('data-release');
       if (confirm('¿Liberar el nombre «' + (S.claims[k] || {}).name + '»? Ese móvil saldrá de la app.')) { api.release(k); toast('Nombre liberado'); }
@@ -1263,35 +1404,29 @@
     wireCommon();
   }
 
-  /* ---------- DOCUMENTOS (solo Carlo) ----------
-     Los PDF se guardan SOLO en este móvil (IndexedDB): no se suben a la web ni a Firebase. */
-  var DOCDB = {
-    open: function () {
-      return new Promise(function (ok, ko) {
-        var r = indexedDB.open('nyc27-docs', 1);
-        r.onupgradeneeded = function () { r.result.createObjectStore('docs', { keyPath: 'id' }); };
-        r.onsuccess = function () { ok(r.result); }; r.onerror = function () { ko(r.error); };
-      });
-    },
-    tx: function (mode, fn) {
-      return DOCDB.open().then(function (db) {
-        return new Promise(function (ok, ko) {
-          var t = db.transaction('docs', mode), st = t.objectStore('docs'), res = fn(st);
-          t.oncomplete = function () { ok(res && res.result); }; t.onerror = function () { ko(t.error); };
-        });
-      });
-    },
-    all: function () { return DOCDB.tx('readonly', function (st) { return st.getAll(); }); },
-    put: function (d) { return DOCDB.tx('readwrite', function (st) { st.put(d); }); },
-    del: function (id) { return DOCDB.tx('readwrite', function (st) { st.delete(id); }); }
-  };
+  /* ---------- DOCUMENTOS (Carlo, Santi y Pilar) ----------
+     Los PDF se guardan en el móvil (IndexedDB). Los de Carlo no salen de él; los de Santi y Pilar
+     se pasan de uno a otro cifrados (docsync.js). */
+  var DOCDB = window.DOCS.db, docMsg = '';
   function fmtKB(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.round(n / 1024) + ' KB'; }
+  function docsyncHtml() {
+    var e = window.DOCS.estado;
+    if (ST.role() !== 'viajero') return '';
+    if (e.confirmar) return '<p class="warn w-warn" style="margin:10px 0 0">' + esc(e.otro) + ' ha entrado desde otro móvil. Pregúntale antes de enviarle tus documentos.</p><div class="row-btns" style="margin-top:8px"><button class="btn yellow small" id="docConf">Enviarle los documentos</button></div>';
+    if (e.error) return '<p class="warn w-warn" style="margin:10px 0 0">No se han podido pasar los documentos a ' + esc(e.otro || 'la otra persona') + '. Se reintenta solo al volver a abrir la app.</p>';
+    return '';
+  }
+  function envTxt(d) {
+    if (ST.role() !== 'viajero') return '';
+    return d.size > window.DOCS.MAX ? ' · demasiado grande para compartir' : d.env ? ' · en los dos móviles' : ' · pendiente de pasar a ' + (S.me.name === 'Santi' ? 'Pilar' : 'Santi');
+  }
   function renderDocs() {
     var html = header('Documentos', 'Documentación y reservas');
     html += '<main>';
     html += '<h2 class="sec">Mis PDF</h2><div class="card pad"><div class="list" id="docList"><div class="small muted">Cargando…</div></div>' +
       '<label class="btn yellow full" style="margin-top:12px">' + I.doc + ' Añadir PDF<input type="file" id="docIn" accept="application/pdf,image/*" multiple hidden></label>' +
-      '<p class="small muted" style="margin:8px 0 0">Se guardan solo en este móvil y se abren sin conexión. No se suben a la web.</p></div></main>';
+      '<p class="small muted" style="margin:8px 0 0">' + (ST.role() === 'viajero' ? 'Se guardan en tu móvil y en el de ' + (S.me.name === 'Santi' ? 'Pilar' : 'Santi') + ', y se abren sin conexión. Pasan de uno a otro cifrados y se borran del servidor al recibirlos.' : 'Se guardan solo en este móvil y se abren sin conexión. No se suben a la web.') + '</p>' +
+      (ST.role() === 'viajero' ? '<p class="small muted" style="margin:8px 0 0">Al añadir el documento de viaje de Voyage Privé, la app lee tus vuelos y tu hotel y rellena la pestaña Viaje de Santi y de Pilar.</p>' : '') + docsyncHtml() + '<div id="docMsg">' + docMsg + '</div></div></main>';
     $('#app').innerHTML = html;
     wireCommon();
     if (!('indexedDB' in window)) { $('#docList').innerHTML = '<div class="small muted">Este navegador no permite guardar archivos.</div>'; return; }
@@ -1300,7 +1435,7 @@
         var box = $('#docList'); if (!box) return;
         ds.sort(function (a, b) { return a.name.localeCompare(b.name); });
         box.innerHTML = ds.length ? ds.map(function (d) {
-          return '<div class="row-btns" style="align-items:center"><button class="btn ghost small" data-docopen="' + esc(d.id) + '" style="flex:1 1 60%;justify-content:flex-start">' + I.doc + ' ' + esc(d.name) + ' <span class="muted">· ' + fmtKB(d.size) + '</span></button>' +
+          return '<div class="row-btns" style="align-items:center"><button class="btn ghost small" data-docopen="' + esc(d.id) + '" style="flex:1 1 60%;justify-content:flex-start">' + I.doc + ' ' + esc(d.name) + ' <span class="muted">· ' + fmtKB(d.size) + envTxt(d) + '</span></button>' +
             '<button class="btn ghost small" data-docdel="' + esc(d.id) + '" style="flex:none">Quitar</button></div>';
         }).join('') : '<div class="small muted">Aún no hay documentos en este móvil.</div>';
         box.querySelectorAll('[data-docopen]').forEach(function (b) {
@@ -1310,15 +1445,38 @@
           };
         });
         box.querySelectorAll('[data-docdel]').forEach(function (b) {
-          b.onclick = function () { DOCDB.del(b.dataset.docdel).then(function () { toast('Documento quitado'); list(); }); };
+          b.onclick = function () { DOCDB.del(b.dataset.docdel).then(function () { toast(ST.role() === 'viajero' ? 'Quitado de este móvil' : 'Documento quitado'); list(); }); };
         });
       }, function () { $('#docList').innerHTML = '<div class="small muted">No se pudieron leer los documentos.</div>'; });
     }
     $('#docIn').onchange = function (e) {
       var fs = [].slice.call(e.target.files || []);
       Promise.all(fs.map(function (f) { return DOCDB.put({ id: f.name + '|' + f.size, name: f.name, size: f.size, blob: f, added: Date.now() }); }))
-        .then(function () { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); toast(fs.length + ' documento(s) guardado(s)'); list(); });
+        .then(function () { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); toast(fs.length + ' documento(s) guardado(s)'); list(); leerViaje(fs); window.DOCS.sync(); });
     };
+    // Santi y Pilar: si alguno de los PDF es el documento de viaje, rellena la pestaña Viaje
+    function leerViaje(fs) {
+      if (ST.role() !== 'viajero') return;
+      var pdf = fs.filter(function (f) { return f.type === 'application/pdf' || /\.pdf$/i.test(f.name); });
+      if (!pdf.length) return;
+      var msg = function (t, cls) { docMsg = t ? '<p class="warn ' + (cls || 'w-info') + '" style="margin:10px 0 0">' + t + '</p>' : ''; var m = $('#docMsg'); if (m) m.innerHTML = docMsg; };
+      msg('Leyendo el documento…');
+      var ok = false, falta = false, fallo = false;
+      pdf.reduce(function (p, f) {
+        return p.then(function () { return window.VIAJEDOC.read(f); }).then(function (v) {
+          if (!v) return;
+          ok = true; mezclarViaje(v);
+        }).catch(function (e) { console.warn(e); fallo = true; });
+      }, Promise.resolve()).then(function () {
+        var v = ST.miViaje();
+        falta = !v || !v.ida.length || !v.vuelta.length || !v.hotel;
+        if (ok && !falta) { docMsg = ''; toast('Viaje rellenado con tu documento'); ST.setUi({ view: 'viaje' }); window.scrollTo(0, 0); return; }
+        if (ok) msg('He leído solo una parte de los datos. Revísalos en la pestaña Viaje y complétalos con «Corregir».', 'w-warn');
+        else if (fallo) msg('El PDF está guardado, pero no se ha podido leer. Vuelve a añadirlo con conexión o escribe los datos a mano en la pestaña Viaje.', 'w-warn');
+        else msg('Guardado. No parece el documento de viaje, así que la pestaña Viaje no cambia.');
+      });
+    }
+    if ($('#docConf')) $('#docConf').onclick = function () { window.DOCS.confirmar(); };
     list();
   }
 
@@ -1396,7 +1554,16 @@
     if (okTabs.indexOf(S.ui.view) < 0) S.ui.view = (S.ui.view === 'viaje' || S.ui.view === 'opciones') ? okTabs[4] : 'programa';
     renderTabs();
     var view = S.ui.view;
+    // lo que se esté escribiendo en la checklist no se pierde si llega un cambio del otro móvil
+    var esc0 = {}, foco = document.activeElement && document.activeElement.getAttribute('data-ckcat');
+    document.querySelectorAll('#app [data-ckcat]').forEach(function (i) { if (i.value) esc0[i.getAttribute('data-ckcat')] = i.value; });
+    if (view !== 'docs') docMsg = '';
     ({ programa: renderPrograma, sugerencias: renderSug, banco: renderBanco, ahora: renderAhora, viaje: renderViaje, opciones: renderOpciones, docs: renderDocs }[view] || renderPrograma)();
+    if (view === 'viaje') document.querySelectorAll('#app [data-ckcat]').forEach(function (i) {
+      var c = i.getAttribute('data-ckcat');
+      if (esc0[c]) i.value = esc0[c];
+      if (foco === c) i.focus({ preventScroll: true });
+    });
     if (sameView) window.scrollTo(0, y);
     render._last = S.ui.view + '|' + curDay();
   }

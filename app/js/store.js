@@ -27,6 +27,8 @@
     claims: saved.claims || {},         // nombre normalizado -> { uid, name }
     notifs: saved.notifs || [],         // avisos de cambios (los últimos)
     shared: saved.shared || null,       // checklist común de Carlo y María { items: [...] }
+    ckb: saved.ckb || {},               // checklist de Santi y Pilar: solo los puntos cambiados, id -> { ..., at, by, del }
+    miviaje: saved.miviaje || null,     // vuelos y hotel del documento de viaje de Santi y Pilar { by, at, ida, vuelta, hotel, loc }
     mycheck: saved.mycheck || { on: false, items: [] },   // checklist personal (solo en este móvil)
     ui: Object.assign({ view: 'programa', day: null, showOther: false, nivel: 'equilibrado', sugMine: false, sugTab: 'planes', ack: {}, ackBefore: 0,
                         banco: { q: '', cat: '', clas: '', estado: '', dia: '' } }, saved.ui || {}),
@@ -79,6 +81,7 @@
       var p = window.CORE.persona(bk.me.name);
       if (p) { S.me = { name: p.nombre, fam: p.fam }; if (!S.ui.ackBefore) S.ui.ackBefore = Date.now(); changed = true; }
     }
+    if (!S.miviaje && bk.miviaje) { S.miviaje = bk.miviaje; changed = true; }
     if (changed) emit();
   });
   // Pedir al navegador que no borre los datos de la app (Android lo concede a las apps instaladas)
@@ -91,9 +94,9 @@
     saveTimer = setTimeout(function () {
       try {
         localStorage.setItem(KEY, JSON.stringify({ tripId: S.tripId, trip: S.trip, me: S.me, blocks: S.blocks, members: S.members,
-          claims: S.claims, notifs: S.notifs.slice(0, 60), shared: S.shared, mycheck: S.mycheck, ui: S.ui }));
+          claims: S.claims, notifs: S.notifs.slice(0, 60), shared: S.shared, ckb: S.ckb, miviaje: S.miviaje, mycheck: S.mycheck, ui: S.ui }));
       } catch (e) { /* almacenamiento lleno o bloqueado: la nube sigue funcionando */ }
-      if (S.tripId && S.tripId !== 'local') bkPut({ tripId: S.tripId, trip: S.trip, me: S.me });
+      if (S.tripId && S.tripId !== 'local') bkPut({ tripId: S.tripId, trip: S.trip, me: S.me, miviaje: S.miviaje });
     }, 150);
   }
 
@@ -207,17 +210,53 @@
     },
 
     setUi: function (patch) { Object.assign(S.ui, patch); emit(); },
-    // Papeles: org = Carlo (organizador) · admin = Carlo y María (Viaje, checklist común) · el resto, invitados
+    // Papeles: org = Carlo (organizador) · admin = María · viajero = Santi y Pilar (Viaje y Documentos propios) · el resto, invitados
     role: function () {
       if (!S.me) return 'guest';
       var k = window.CORE.nameKey(S.me.name);
-      return k === 'carlo' ? 'org' : k === 'maria' ? 'admin' : 'guest';
+      return k === 'carlo' ? 'org' : k === 'maria' ? 'admin' : k === 'santi' || k === 'pilar' ? 'viajero' : 'guest';
     },
     isAdmin: function () { var r = STORE.role(); return r === 'org' || r === 'admin'; },
+    // Viaje y checklist común: los adultos de cada familia
+    hasViaje: function () { return STORE.isAdmin() || STORE.role() === 'viajero'; },
+    miViaje: function () { return STORE.role() === 'viajero' && S.miviaje && !S.miviaje.borrado ? S.miviaje : null; },
+    // Lo carga uno y lo ven los dos. pend: falta subirlo (app.js lo sube en cuanto hay conexión)
+    putMiViaje: function (v) { S.miviaje = Object.assign({}, v || { borrado: true }, { by: S.me.name, at: Date.now(), pend: true }); emit(); },
+    // Localizador leído del documento que ha pasado el otro (el viaje puede no haber llegado aún)
+    putLoc: function (loc) { S.miviaje = Object.assign({}, S.miviaje || { borrado: true, at: 0 }, { loc: loc }); emit(); },
+    // Lo que ha cargado el otro; el localizador no se sincroniza: se conserva el de este móvil
+    remoteViaje: function (d) {
+      var o = S.miviaje;
+      if (o && (o.pend || o.at >= d.at)) return;
+      S.miviaje = Object.assign({}, d, { loc: !d.borrado && o && o.loc || '' });
+      emit();
+    },
     putShared: function (items) {
       S.shared = { items: items, seeded: true, at: Date.now(), by: S.me ? S.me.name : '' };
       emit();
       var be = backend(); if (be) be.putShared(S.shared);
+    },
+    // Checklist de Santi y Pilar: cada punto se guarda por separado y gana su cambio más reciente
+    putCk: function (list) {
+      var be = backend();
+      list.forEach(function (it) {
+        var x = Object.assign({}, it, { at: Math.max(Date.now(), ((S.ckb[it.id] || {}).at || 0) + 1), by: S.me ? S.me.name : '' });
+        delete x.pend;
+        if (be) be.putCk(x); else x.pend = true;   // sin conexión con la nube todavía: se sube al conectar
+        S.ckb[it.id] = x;
+      });
+      emit();
+    },
+    remoteCk: function (m) {
+      var be = backend();
+      Object.keys(S.ckb).forEach(function (k) {
+        var x = S.ckb[k];
+        if (!x.pend || (m[k] && m[k].at > x.at)) return;
+        x = Object.assign({}, x); if (be) { delete x.pend; be.putCk(x); }
+        m[k] = x;
+      });
+      S.ckb = m;
+      emit();
     },
     putMycheck: function (patch) { S.mycheck = Object.assign({}, S.mycheck, patch); emit(); },
     setMe: function (me) {

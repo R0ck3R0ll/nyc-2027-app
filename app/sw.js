@@ -1,9 +1,9 @@
 /* Service worker: la app funciona sin conexión.
    - Estructura de la app (HTML, JS, CSS, datos): primero la red, si no hay, la copia guardada.
    - Fotos y librerías de Firebase: primero la copia guardada. */
-const VERSION = 'nyc27-v37';
+const VERSION = 'nyc27-v38';
 const SHELL = ['./', 'index.html', 'styles.css', 'manifest.webmanifest', 'js/config.js', 'js/core.js', 'js/store.js',
-  'js/app.js', 'js/sync.js', 'js/sugerencias.js', 'js/planes.js', 'data/fichas.js', 'icons/icon-192.png'];
+  'js/viajedoc.js', 'js/docsync.js', 'js/app.js', 'js/sync.js', 'js/sugerencias.js', 'js/planes.js', 'data/fichas.js', 'icons/icon-192.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -22,6 +22,7 @@ self.addEventListener('fetch', e => {
     e.respondWith(cacheFirst('nyc27-lib', req)); return;
   }
   if (url.origin !== location.origin) return;
+  if (url.pathname.includes('/lib/')) { e.respondWith(cacheFirst('nyc27-lib', req)); return; }
   if (url.pathname.includes('/img/')) { e.respondWith(cacheFirst('nyc27-img', req)); return; }
   e.respondWith(networkFirst(req));
 });
