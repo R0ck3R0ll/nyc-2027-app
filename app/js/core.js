@@ -357,7 +357,7 @@
         var item = n != null ? { n: n } : { libre: sp.libre };
         var dur = sp.d || (f ? f.plan.dur : 60);
         var fv = f ? fichaVisita(f, dur) : null;
-        var t0 = Math.max(toMin(sp.t), TRIP.sugMin);
+        var t0 = sp.pronto ? toMin(sp.t) : Math.max(toMin(sp.t), TRIP.sugMin);
         var from = prev || lastObstBefore(t0) || { place: 'hotel' };
         var tr = travel(from, item).min;
         if (!prev && !lastObstBefore(t0)) prevEnd = t0 - tr;   // salida del hotel con tiempo

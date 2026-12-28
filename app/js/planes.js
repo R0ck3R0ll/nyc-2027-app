@@ -11,6 +11,7 @@
      alt  fichas alternativas: se usan si la parada ya está hecha, programada o cerrada,
           y después, en el programa, para sustituir la parada
      nota texto breve para la parada
+     pronto true: respeta t aunque sea antes de las 9:00 (TRIP.sugMin)
      libre bloque sin ficha (con titulo); su nota pasa al bloque del programa
    Criterios y planes redactados: claude/Planes_conjuntos_NYC.md (proyecto). */
 window.PLANES_TIPOS = [
@@ -23,32 +24,32 @@ window.PLANES = [
   /* ---------- Día 2 · sábado 2 de enero ---------- */
   {
     id: 'P2', dia: 2, tipo: 'completo', titulo: '5th Avenue navideña', zona: 'Midtown · Herald Square · Central Park · 5th Ave',
-    resumen: 'Desayuno con espectáculo, Rockefeller a primera hora, Target, Central Park con patinaje en el Wollman Rink y, al anochecer, Tiffany, los escaparates de la 5th Avenue, las luces de Saks y el árbol de noche.',
+    resumen: 'Desayuno con espectáculo, Rockefeller a primera hora, Target, Central Park y, al anochecer, Tiffany, los escaparates de la 5th Avenue, las luces de Saks y el árbol de noche.',
     paradas: [
       { n: 73, t: '09:00', d: 75, alt: [67], nota: 'Desayuno con espectáculo' },
       { n: 7, t: '10:30', nota: 'Antes de que se llene la plaza' },
       { n: 81, t: '11:55', d: 75, alt: [56, 89] },
       { n: 65, t: '13:20', d: 40, alt: [64, 74], nota: 'Comida' },
-      { n: 23, t: '14:15', d: 85, nota: 'Entrada por Columbus Circle; terminar en el Wollman Rink (extremo sureste)' },
-      { n: 24, t: '15:55', d: 75, nota: 'Patinaje al atardecer (anochece ~16:40). Entrada con hora online; en fiestas, llegar antes de la hora' },
-      { n: 57, t: '17:20', d: 40, nota: '5th Ave con la 57, junto a Bergdorf' },
-      { n: 27, t: '18:05', d: 75, nota: 'De Bergdorf (calle 58) hacia el sur hasta Saks; Trump Tower queda en el recorrido' },
-      { n: 26, t: '19:35', d: 15, nota: 'Pase cada 10 min' },
-      { n: 25, t: '19:55', d: 30, nota: 'De noche' },
-      { n: 79, t: '20:40', d: 90, alt: [74, 75], nota: 'Cena (reservar para 7)' }
+      { n: 23, t: '14:15', d: 150, nota: 'Entrada por Columbus Circle; salida por Grand Army Plaza (5th Ave). Anochece ~16:40' },
+      { n: 57, t: '17:05', d: 40, nota: '5th Ave con la 57, junto a Bergdorf' },
+      { n: 27, t: '17:50', d: 75, nota: 'De Bergdorf (calle 58) hacia el sur hasta Saks; Trump Tower queda en el recorrido' },
+      { n: 26, t: '19:20', d: 15, nota: 'Pase cada 10 min' },
+      { n: 25, t: '19:40', d: 30, nota: 'De noche' },
+      { n: 79, t: '20:25', d: 90, alt: [74, 75], nota: 'Cena (reservar para 7)' }
     ]
   },
 
   /* ---------- Día 3 · domingo 3 de enero ---------- */
   {
-    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, calle 42 y Bryant Park', zona: 'Midtown · calle 42 · Times Square',
-    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el último día del mercadillo de Bryant Park y Times Square de noche.',
+    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, calle 42 y mercadillo de Bryant Park', zona: 'Midtown · calle 42 · Times Square',
+    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, RiseNY, el último día del mercadillo de Bryant Park, ya iluminado, y Times Square de noche.',
     paradas: [
       { n: 67, t: '09:00', d: 60, alt: [73], nota: 'Desayuno abundante, casi brunch' },
       { n: 19, t: '10:30', d: 165, nota: 'Abre a las 10:30' },
       { libre: 'comida', t: '13:15', d: 20, titulo: 'Perrito al vuelo', nota: 'Dónde comprar el perrito: carritos de la 5th y la 6th Ave (los clásicos de Sabrett; preguntar el precio antes, cerca de sitios turísticos piden $13–15). The Halal Guys, 6th Ave con la 53, a una manzana del MoMA: el carrito más famoso (pollo con arroz y salsa blanca). Grand Central, planta inferior (Dining Concourse): Shake Shack y Frankie\'s Dogs on the Go. Gray\'s Papaya (Broadway con la 72) queda fuera de la ruta.' },
       { n: 8, t: '13:35', d: 90, nota: 'Biblioteca el domingo de 13:00 a 17:00, y Grand Central' },
-      { n: 29, t: '15:15', d: 195, nota: 'Patinaje con luz de día y mercadillo al anochecer (último día)' },
+      { n: 89, t: '15:20', d: 90, nota: 'Entrada con hora (160 W 45th St). Los domingos suele cerrar a las 18:00, última entrada 1 h antes: confirmar el horario al comprar' },
+      { libre: 'paseo', t: '17:00', d: 90, titulo: 'Mercadillo de Bryant Park', nota: 'Último día (10:00–20:00), ya iluminado. 6th Ave con la 42, a unos 5 min a pie de RiseNY. El patinaje va el jueves 7' },
       { n: 6, t: '18:45', d: 45, nota: 'De noche, con todas las pantallas' },
       { n: 74, t: '20:00', d: 50, alt: [79, 73], nota: 'Cena' }
     ]
@@ -60,8 +61,8 @@ window.PLANES = [
     resumen: 'Desayuno americano, el Summit a primera hora, Chinatown y Little Italy, comida en SoHo, las casas de Navidad de Dyker Heights y cena en Katz\'s.',
     paradas: [
       { n: 74, t: '09:00', d: 45, alt: [73], nota: 'Desayuno americano completo' },
-      { n: 3, t: '10:15', d: 105, nota: 'A primera hora, con menos cola (entrada con hora)' },
-      { n: 50, t: '12:30', d: 75, alt: [47] },
+      { n: 3, t: '10:30', d: 105, nota: 'Entrada con hora: 10:30' },
+      { n: 50, t: '12:45', d: 60, alt: [47] },
       { n: 87, t: '14:05', d: 90, alt: [66], nota: 'Comida (reserva por email: 6 o más)' },
       { n: 48, t: '15:45', d: 90, alt: [49] },
       { n: 30, t: '18:00', d: 90, nota: 'Calles 83–86 entre las avenidas 11 y 13. Desde SoHo: metro D (Broadway–Lafayette St) hasta 79 St y 15 min a pie, o R (Prince St) hasta 86 St' },
@@ -74,10 +75,10 @@ window.PLANES = [
     id: 'P5', dia: 5, tipo: 'completo', titulo: 'Estatua, Wall Street y luces del West Side', zona: 'Downtown · Hudson Yards · Meatpacking · West Village',
     resumen: 'Bagels junto al ferry, la Estatua y Ellis Island, Wall Street al anochecer, las luces de Hudson Yards, la High Line de noche, Meatpacking y cena en el West Village.',
     paradas: [
-      { n: 90, t: '09:00', d: 45, nota: 'Desayuno junto al ferry. Salida del hotel hacia las 8:30 (metro 2/3 hasta Wall St). Pocas mesas: quizá para llevar' },
-      { libre: 'foto', t: '09:50', d: 10, titulo: 'Foto con el Toro (Bowling Green)', nota: 'A 5 min del ferry' },
-      { n: 9, t: '10:00', d: 360, nota: 'Control a las 10:00 y ferry de las 10:15. Comida en la cafetería de Ellis Island. Vuelta en el ferry de Ellis de las 15:50' },
-      { n: 13, t: '16:10', d: 50, nota: 'Ya al anochecer' },
+      { n: 90, t: '08:45', d: 30, pronto: true, nota: 'Desayuno rápido junto al ferry, mejor para llevar (pocas mesas). Salida del hotel hacia las 8:10 (metro 2/3 hasta Wall St)' },
+      { n: 9, t: '09:30', d: 390, nota: 'Control de seguridad a las 9:30 en Castle Clinton (Battery Park), con acceso al pedestal; conviene llegar con antelación. Comida en la cafetería de Ellis Island. Vuelta en el ferry de Ellis de las 15:50' },
+      { libre: 'foto', t: '16:05', d: 10, titulo: 'Foto con el Toro (Bowling Green)', nota: 'De camino del ferry a Wall Street' },
+      { n: 13, t: '16:15', d: 45, nota: 'Ya al anochecer' },
       { n: 31, t: '17:25', d: 40, nota: 'El Vessel se ilumina cada 30 min desde las 16:00' },
       { n: 15, t: '18:10', d: 25, nota: 'Hacia el sur, de noche (abre hasta las 20:00); entrar por la calle 30 y bajar en Gansevoort St, ya en Meatpacking' },
       { n: 32, t: '18:50', d: 30 },
@@ -174,15 +175,15 @@ window.PLANES = [
     ]
   },
   {
-    id: 'P7-B', dia: 7, tipo: 'completo', titulo: 'Estudios de la NBC, Herald Square y la calle 45', zona: 'Rockefeller Center · Herald Square · Times Square',
-    resumen: 'Desayuno en Magnolia Bakery, la visita a los estudios de la NBC, Macy\'s y Nordstrom Rack, comida en el carrito halal Kwik Meal, RiseNY y M&M\'s en Times Square. Vuelta al hotel hacia las 16:45.',
+    id: 'P7-B', dia: 7, tipo: 'completo', titulo: 'Estudios de la NBC, Herald Square y patinaje en Bryant Park', zona: 'Rockefeller Center · Herald Square · Bryant Park · Times Square',
+    resumen: 'Desayuno en Magnolia Bakery, la visita a los estudios de la NBC, Macy\'s y Nordstrom Rack, comida en el carrito halal Kwik Meal, patinaje en Bryant Park y M&M\'s en Times Square. Vuelta al hotel hacia las 16:45.',
     paradas: [
       { n: 94, t: '09:00', d: 30, nota: 'Desayuno: banana pudding, cupcakes, muffins y café, sobre todo para llevar. A 10 min a pie del hotel, al lado de la NBC' },
       { n: 44, t: '09:45', nota: 'Entrada con hora (30 Rockefeller Plaza, al lado). Unos 80 min; menores de 8 años no' },
       { n: 56, t: '11:30', d: 65, nota: 'Metro B/D/F/M de 47–50 Sts a 34 St–Herald Sq (2 paradas)' },
       { n: 86, t: '12:45', d: 45, nota: '31st St con la 6th Ave, al lado de Macy\'s' },
       { n: 64, t: '13:50', nota: 'Comida al vuelo: carrito halal de la calle 45 con la 6th Ave (metro B/D/F/M a 42 St–Bryant Park)' },
-      { n: 89, t: '14:15', alt: [22], nota: 'Entrada con hora (160 W 45th St, a 2 min). Última entrada a las 17:00' },
+      { n: 29, t: '14:20', d: 70, alt: [22], nota: 'Patinaje: reservar turno hacia las 14:20 (se entra al hielo unos 20 min después; ~50 min de pista). A unos 5 min a pie de Kwik Meal' },
       { n: 55, t: '15:45', d: 45, nota: 'Por Times Square de día; el hotel queda a 7 min a pie' }
     ]
   }
