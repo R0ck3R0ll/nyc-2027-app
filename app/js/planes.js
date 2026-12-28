@@ -42,16 +42,15 @@ window.PLANES = [
   /* ---------- Día 3 · domingo 3 de enero ---------- */
   {
     id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, calle 42 y mercadillo de Bryant Park', zona: 'Midtown · calle 42 · Times Square',
-    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, RiseNY, el último día del mercadillo de Bryant Park, ya iluminado, y Times Square de noche.',
+    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el último día del mercadillo de Bryant Park, ya iluminado, y Times Square de noche.',
     paradas: [
       { n: 67, t: '09:00', d: 60, alt: [73], nota: 'Desayuno abundante, casi brunch' },
       { n: 19, t: '10:30', d: 165, nota: 'Abre a las 10:30' },
       { libre: 'comida', t: '13:15', d: 20, titulo: 'Perrito al vuelo', nota: 'Dónde comprar el perrito: carritos de la 5th y la 6th Ave (los clásicos de Sabrett; preguntar el precio antes, cerca de sitios turísticos piden $13–15). The Halal Guys, 6th Ave con la 53, a una manzana del MoMA: el carrito más famoso (pollo con arroz y salsa blanca). Grand Central, planta inferior (Dining Concourse): Shake Shack y Frankie\'s Dogs on the Go. Gray\'s Papaya (Broadway con la 72) queda fuera de la ruta.' },
       { n: 8, t: '13:35', d: 90, nota: 'Biblioteca el domingo de 13:00 a 17:00, y Grand Central' },
-      { n: 89, t: '15:20', d: 90, nota: 'Entrada con hora (160 W 45th St). Los domingos suele cerrar a las 18:00, última entrada 1 h antes: confirmar el horario al comprar' },
-      { libre: 'paseo', t: '17:00', d: 90, titulo: 'Mercadillo de Bryant Park', nota: 'Último día (10:00–20:00), ya iluminado. 6th Ave con la 42, a unos 5 min a pie de RiseNY. El patinaje va el jueves 7' },
-      { n: 6, t: '18:45', d: 45, nota: 'De noche, con todas las pantallas' },
-      { n: 74, t: '20:00', d: 50, alt: [79, 73], nota: 'Cena' }
+      { libre: 'paseo', t: '15:15', d: 135, titulo: 'Mercadillo de Bryant Park', nota: 'Último día (10:00–20:00); anochece ~16:40 y se ve iluminado. 6th Ave con la 42, detrás de la Biblioteca. El patinaje va el jueves 7' },
+      { n: 6, t: '17:45', d: 90, nota: 'De noche, con todas las pantallas' },
+      { n: 74, t: '19:30', d: 50, alt: [79, 73], nota: 'Cena' }
     ]
   },
 
