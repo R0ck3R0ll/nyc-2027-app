@@ -502,6 +502,21 @@
     });
   }
 
+  // Marca o desmarca un bloque como reservado, conservando los datos de la reserva
+  function toggleBooking(id) {
+    var b = S.blocks[id];
+    if (!b || !ST.canEdit(b)) return;
+    var ok = !(b.booking && b.booking.ok);
+    function guardar(sc) {
+      var act = S.blocks[id];   // puede haber cambiado desde otro móvil mientras se preguntaba
+      if (!act || !ST.canEdit(act)) return;
+      ST.updateBlock(act, Object.assign({}, act, { booking: { ok: ok, info: (act.booking && act.booking.info) || '' } }), sc);
+      toast(ok ? 'Marcado como reservado' : 'Marcado como sin reservar');
+    }
+    if (b.who === 'all') askScope(ok ? '¿La reserva es para todo el grupo o solo para tu familia?' : '¿Quitar la reserva para todo el grupo o solo para tu familia?', guardar);
+    else guardar('all');
+  }
+
   /* editor de bloque */
   function editBlock(id) {
     var b = S.blocks[id];
@@ -1160,7 +1175,7 @@
       items.forEach(function (it, i) { if ((it.cat || 'otr') === c[0]) rows.push(ckRow(it, i)); });
       var auto = c[0] === 'res' ? reservas.map(function (x) {
         var ok = !!(x.b.booking && x.b.booking.ok);
-        return '<div class="ck-row' + (ok ? ' on' : '') + '" data-block="' + x.b.id + '" style="cursor:pointer"><input type="checkbox" disabled ' + (ok ? 'checked' : '') + '>' +
+        return '<div class="ck-row' + (ok ? ' on' : '') + '" data-block="' + x.b.id + '" style="cursor:pointer">' + (ST.canEdit(x.b) ? '<span class="ck-hit" data-book="' + x.b.id + '"><input type="checkbox" aria-label="Reservado: ' + esc(x.f.nombre) + '" ' + (ok ? 'checked' : '') + '></span>' : '<input type="checkbox" disabled ' + (ok ? 'checked' : '') + '>') +
           '<span class="ck-t">' + esc(x.f.nombre) + ' <span class="small muted">· ' + DIAS[x.b.day - 1].corto + ' ' + esc(x.b.start) + '</span>' +
           (ok ? (x.b.booking.info ? '<br><span class="small" style="color:var(--book)">' + esc(x.b.booking.info) + '</span>' : '') : (x.f.reserva.nota ? '<br><span class="small muted">' + esc(x.f.reserva.nota) + '</span>' : '')) + '</span>' + whoChip(x.b.who) + '</div>';
       }) : [];
@@ -1169,7 +1184,7 @@
         (c[0] === 'res' ? reservas.filter(function (x) { return x.b.booking && x.b.booking.ok; }).length : 0);
       var tot = rows.length + auto.length;
       return '<div class="ck-cat"><div class="ck-h">' + c[1] + (tot ? ' · ' + hechos + '/' + tot : '') + '</div><div class="ck">' + auto.join('') + rows.join('') +
-        (c[0] === 'res' && !auto.length ? '<div class="small muted" style="padding:4px 0">Aparecen solas al programar lugares que necesitan reserva. Toca una para marcarla como reservada.</div>' : '') + '</div>' +
+        (c[0] === 'res' && !auto.length ? '<div class="small muted" style="padding:4px 0">Aparecen solas al programar lugares que necesitan reserva. Marca la casilla cuando esté reservada; toca el nombre para añadir los datos.</div>' : '') + '</div>' +
         '<div class="ck-add"><input type="text" data-ckcat="' + c[0] + '" placeholder="Añadir…"><button class="btn small" data-ckadd="' + c[0] + '">' + I.plus + '</button></div></div>';
     }).join('') + '</div>';
   }
@@ -1536,6 +1551,8 @@
       }
       return;
     }
+    // casilla de «Reservas» en la checklist: se marca al guardar (si se cierra la pregunta, no cambia)
+    if ((x = t.closest('[data-book]'))) { ev.preventDefault(); toggleBooking(x.getAttribute('data-book')); return; }
     if (stop) return;
     if ((x = t.closest('[data-goblock]'))) { var bb = S.blocks[x.getAttribute('data-goblock')]; closeAllSheets(); ST.setUi({ view: 'programa', day: bb.day }); return; }
     if ((x = t.closest('[data-block]'))) { editBlock(x.getAttribute('data-block')); return; }

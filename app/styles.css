@@ -328,6 +328,8 @@ nav.tabs button { flex: 1 1 0; min-width: 0; }
 .ck-row { display: flex; align-items: center; gap: 10px; padding: 7px 2px; border-bottom: 1px solid var(--line); }
 .ck-row:last-child { border-bottom: 0; }
 .ck-row input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--ok); flex: none; }
+.ck-hit { display: flex; flex: none; padding: 10px; margin: -10px; cursor: pointer; }
+.ck-hit input { pointer-events: none; }
 .ck-row .ck-t { flex: 1; min-width: 0; font-size: 14.5px; }
 .ck-row.on .ck-t { text-decoration: line-through; color: var(--muted); }
 .ck-row .ck-b { border: 0; background: none; color: var(--muted); font-size: 17px; padding: 2px 6px; }
