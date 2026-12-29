@@ -337,7 +337,7 @@
       obst.forEach(function (o) { if (blockEnd(o) <= t) r = o; });
       return r;
     }
-    var hayMusical = obst.some(function (o) { var f = o.n && BYNUM[o.n]; return f && f.categoria === 'Broadway' || (f && f.num === 28); });
+    var hayMusical = obst.some(function (o) { var f = o.n && BYNUM[o.n]; return f && f.categoria === 'Broadway' && f.plan.fun || (f && f.num === 28); });
 
     stops.forEach(function (sp) {
       if (sp.libre === 'musical' && hayMusical) return;

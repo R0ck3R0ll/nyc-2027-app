@@ -792,7 +792,7 @@
     var b = S.ui.banco;
     var fam = myFam();
     var st = C.placeState(ST.blocks(), fam);
-    var html = header('Lugares', '95 fichas');
+    var html = header('Lugares', '96 fichas');
     html += '<main><div class="search"><input type="search" id="q" placeholder="Buscar: pizza, mirador, Brooklyn…" value="' + esc(b.q) + '"></div>';
     html += '<div class="fchips" style="margin-top:8px">' + ['', 'I', 'B'].map(function (c) { return '<button class="chip ' + (b.clas === c ? 'on' : '') + '" data-clas="' + c + '">' + (c === '' ? 'Todas' : c === 'I' ? 'Imprescindibles' : 'Otras opciones') + '</button>'; }).join('') + '</div>' +
       '<div class="fchips">' + [['', 'Cualquier estado'], ['libre', 'Por hacer'], ['programado', 'Programadas'], ['hecho', 'Hechas']].map(function (x) { return '<button class="chip ' + (b.estado === x[0] ? 'on' : '') + '" data-est="' + x[0] + '">' + x[1] + '</button>'; }).join('') + '</div>';
@@ -830,12 +830,26 @@
     return s.estado === 'hecho' ? '<span class="badge done">Hecho</span>' : '<span class="badge plan">' + DIAS[s.day - 1].corto + '</span>';
   }
   function placeCard(f, s, extra) {
-    return '<div class="card pcard" data-ficha="' + f.num + '"><img loading="lazy" src="' + thumb(f) + '" alt=""><div class="pi"><div class="pn">' + bullet(f) + '<span>' + esc(f.nombre) + '</span></div>' +
+    return '<div class="card pcard" data-ficha="' + f.num + '">' + (thumb(f) ? '<img loading="lazy" src="' + thumb(f) + '" alt="">' : '') + '<div class="pi"><div class="pn">' + bullet(f) + '<span>' + esc(f.nombre) + '</span></div>' +
       '<div class="pz">' + esc(f.categoria) + ' · ' + esc(f.zona) + '</div><div class="pt">' + (C.isImp(f, myFam()) ? '<span class="badge I">Imprescindible</span>' : '') + stateBadge(s) +
       f.tags.map(function (t) { return '<span>' + esc(t) + '</span>'; }).join('') + '</div>' + (extra || '') + '</div></div>';
   }
 
   /* ---------- FICHA ---------- */
+  /* Recordatorio de TKTS (pedido por Carlo, 29/12/2026): en las fichas de Broadway y en Viaje.
+     Horarios del 1 al 3 de enero según tdf.org el 29/12/2026; los siguientes aún no estaban publicados. */
+  function tktsHtml() {
+    var tiendas = [];
+    if (!isIOS) tiendas.push(['App TKTS' + (isAndroid ? '' : ' · Android'), 'https://play.google.com/store/apps/details?id=com.TDF.AndroidTdf']);
+    if (!isAndroid) tiendas.push(['App TKTS' + (isIOS ? '' : ' · iPhone'), 'https://apps.apple.com/es/app/tkts/id391589404']);
+    tiendas.push(['Obras y horarios de hoy (web)', 'https://www.tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live/']);
+    return '<div class="resbox"><b>Hasta 50 % de descuento</b> para funciones del mismo día y matinés del día siguiente.' +
+      '<div class="small" style="margin:6px 0">Solo en taquilla: la app sirve para ver qué obras hay. Máximo 6 entradas por persona · cargo de $8 por entrada.</div>' +
+      '<div class="small" style="margin:6px 0"><b>Times Square</b> (Broadway con W 47th St): vie 1 a dom 3, 11:00–20:00.<br><b>Lincoln Center</b> (61 W 62nd St): sáb 2 y dom 3, 11:00–18:00; vie 1 cerrada.<br>Desde el lun 4, mirar el horario en la web.</div>' +
+      tiendas.map(function (l) { return '<a class="lnk" target="_blank" rel="noopener" href="' + l[1] + '"><span>' + l[0] + '</span><span>↗</span></a>'; }).join('') +
+      '<div class="row-btns" style="margin-top:8px"><button class="btn ghost small" data-ficha="96">Ficha de la taquilla</button></div></div>';
+  }
+
   function openFicha(n) {
     var f = C.ficha(n);
     if (!f) return;
@@ -864,6 +878,7 @@
       else { var hh = C.hoursOn(f, d.n); closed = hh.closed; txt = closed ? 'Cerrado' : (hh.open === 0 && hh.close >= 1440 ? '24 h' : C.fmt(hh.open) + '<br>' + C.fmt(hh.close)); }
       return '<div class="' + (closed ? 'closed' : '') + '"><b>' + d.corto + '</b>' + txt + '</div>';
     }).join('') + '</div><p class="small muted" style="margin-top:6px">Duración prevista: ' + C.durTxt(f.plan.dur) + ' · desde el hotel ' + modeTxt(C.travel({ place: 'hotel' }, { n: n })) + '</p></div>';
+    if (f.categoria === 'Broadway' && f.plan.fun) h += '<div class="fsec"><h3>Recordatorio · Entradas en TKTS</h3>' + tktsHtml() + '</div>';
     h += '<div class="fsec"><h3>De qué se trata</h3>' + f.que_es.map(function (p) { return '<p>' + p + '</p>'; }).join('') + '</div>';
     h += '<div class="fsec"><h3>En la práctica</h3><dl class="prac">' + f.practica.map(function (r) { return '<dt>' + esc(r[0]) + '</dt><dd>' + r[1] + (r[2] ? '<small>' + r[2] + '</small>' : '') + '</dd>'; }).join('') + '</dl></div>';
     (f.secciones || []).forEach(function (s) {
@@ -903,7 +918,7 @@
         return '<figure><img loading="lazy" src="' + img(g[0]) + '" alt=""><figcaption>' + esc(g[1]) + (c ? '<br>© ' + esc(c.autor) + ' · ' + esc(c.licencia) : '') + '</figcaption></figure>';
       }).join('') + '</div></div>';
     }
-    h += '<p class="small muted" style="margin-top:16px">Ficha ' + f.num + ' de 80</p>';
+    h += '<p class="small muted" style="margin-top:16px">Ficha ' + f.num + ' de ' + window.FICHAS.length + '</p>';
     var own = C.sortBlocks(ST.blocks().filter(function (b) { return b.n === n && b.status !== 'skip' && ST.canEdit(b); }))
       .sort(function (x, y) { return x.day - y.day || C.blockStart(x) - C.blockStart(y); });
     if (own.length) h += '<div class="actionbar"><button class="btn ghost" id="fi-del" style="color:var(--err)">Quitar del programa</button><button class="btn yellow" id="fi-mod">Modificar programación</button></div>';
@@ -1340,6 +1355,7 @@
     html += '<h2 class="sec">Hotel</h2><div class="card pad"><b>' + esc(h.nombre) + '</b><div class="muted small">' + esc(h.direccion) + '</div><div class="small" style="margin-top:6px">Check-in desde las 15:00 · check-out hasta las 12:00</div></div>';
     html += '<h2 class="sec">Vuelos</h2><div class="card pad small"><dl class="kv"><dt>Ida · vie 1</dt><dd>Málaga 11:55 → Múnich → Newark 19:05</dd><dt>Vuelta · jue 7</dt><dd>Newark 22:00 → Zúrich → Málaga 15:30 (vie 8)</dd></dl><p class="muted" style="margin:8px 0 0">Horarios de la reserva de Voyage Privé. Si alguien viaja en otros vuelos, puede ajustar los bloques fijos en el Programa.</p></div>';
     }
+    html += '<h2 class="sec">Broadway · Entradas en TKTS</h2>' + tktsHtml();
     // reservas
     var need = [];
     ST.blocks().forEach(function (b) {

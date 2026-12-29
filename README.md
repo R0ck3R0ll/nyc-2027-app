@@ -9,9 +9,9 @@ Funciona sin conexión y sincroniza el programa entre todos los móviles con Fir
 |---|---|
 | Programa | Días 1–7 (la familia que se queda, también el viernes 8), vacíos hasta confirmar una sugerencia o añadir lugares. Avisos de tiempos, horarios, excluyentes y reservas; carga del día; «Ir» y «Ruta del día» abren Google Maps; «Cambiar» sustituye un bloque por una alternativa cercana de duración parecida (restaurantes: solo cercanía). Si un día combina un plan común de media jornada con uno de familia, sale entre las dos partes cómo enlazarlos (dónde os separáis o el punto de encuentro, y el trayecto de cada familia; `PLANES_ENLACES` en `app/js/planes.js`) |
 | Sugerencias | Planes conjuntos (días 2–6: día completo; el 6, también mañana y tarde), planes de familia (cada móvil ve los de la suya) e itinerarios en tres niveles; quitan lo ya visitado o programado y respetan lo que ya hay en el día |
-| Lugares | Banco de las 95 fichas con filtros (imprescindibles de tu familia / otras opciones, estado, categoría, abierto tal día) |
+| Lugares | Banco de las 96 fichas con filtros (imprescindibles de tu familia / otras opciones, estado, categoría, abierto tal día) |
 | Ahora | Qué se puede hacer desde donde estáis con el tiempo libre hasta el siguiente compromiso |
-| Viaje | Hotel, vuelos, checklist y reservas del programa, grupo e invitación, fotos sin conexión. Carlo y María ven los de su reserva; Santi y Pilar, los que lee la app del documento de viaje que cargue cualquiera de los dos |
+| Viaje | Hotel, vuelos, TKTS (descuentos de Broadway), checklist y reservas del programa, grupo e invitación, fotos sin conexión. Carlo y María ven los de su reserva; Santi y Pilar, los que lee la app del documento de viaje que cargue cualquiera de los dos |
 | Documentos | PDF guardados en el móvil (Carlo, Santi y Pilar). Los de Carlo no salen de su móvil; los de Santi y Pilar pasan de uno a otro cifrados de extremo a extremo y se borran del servidor al recibirlos (`app/js/docsync.js`). Al añadir Santi o Pilar el documento de viaje de Voyage Privé, se rellena su pestaña Viaje (`app/js/viajedoc.js`, con PDF.js en `app/lib/`) y se añade su salida al aeropuerto al programa |
 
 ## Sincronización en dos niveles

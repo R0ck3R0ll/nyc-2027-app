@@ -95,7 +95,8 @@
   "92": "Cho Dang Gol",
   "93": "Sarabeth's Central Park South",
   "94": "Magnolia Bakery (Rockefeller Center)",
-  "95": "Sylvia's"
+  "95": "Sylvia's",
+  "96": "Taquilla TKTS (Times Square)"
  },
  "fichas": [
   {
@@ -11728,6 +11729,95 @@
     "Wanderlog (Google 4,3 con 9.170 reseñas, comentarios)",
     "Time Out (descripción)",
     "Fotos: sylviasrestaurant.com (promocionales)"
+   ]
+  },
+  {
+   "num": 96,
+   "f1": null,
+   "clas": "",
+   "categoria": "Broadway",
+   "zona": "Times Square",
+   "nombre": "Taquilla TKTS (Times Square)",
+   "subtitulo": "Entradas de Broadway con hasta un 50 % de descuento para el mismo día",
+   "tags": [
+    "~45 min",
+    "Hasta −50 %",
+    "6 por persona"
+   ],
+   "que_es": [
+    "La taquilla oficial de descuentos de Broadway, bajo la <b>escalinata roja</b> de Times Square. Vende entradas para funciones del <b>mismo día</b> y matinés del <b>día siguiente</b>.",
+    "Las obras disponibles cambian a lo largo del día: se consultan en la app TKTS o en la web, pero <b>se compra en la taquilla</b>."
+   ],
+   "practica": [
+    [
+     "Dirección",
+     "Broadway con W 47th St",
+     "Duffy Square, Times Square"
+    ],
+    [
+     "Horario",
+     "Vie 1, sáb 2 y dom 3: 11:00–20:00",
+     "desde el lun 4, confirmar en la web: aún sin publicar"
+    ],
+    [
+     "Máximo",
+     "6 entradas por persona",
+     "para 7 hacen falta dos personas en la cola"
+    ],
+    [
+     "Cargo",
+     "$8 por entrada",
+     "algunas llevan otros cargos"
+    ],
+    [
+     "Otra taquilla",
+     "Lincoln Center, 61 W 62nd St",
+     "sáb 2 y dom 3: 11:00–18:00 · vie 1 cerrada"
+    ]
+   ],
+   "secciones": [],
+   "aviso": [],
+   "reserva": {
+    "tipo": "no",
+    "dias": null,
+    "efectiva": null,
+    "nota": "Compra en persona",
+    "enlaces": [
+     [
+      "App TKTS · Android",
+      "https://play.google.com/store/apps/details?id=com.TDF.AndroidTdf"
+     ],
+     [
+      "App TKTS · iPhone",
+      "https://apps.apple.com/es/app/tkts/id391589404"
+     ],
+     [
+      "Obras y horarios de hoy (web)",
+      "https://www.tdf.org/discount-ticket-programs/tkts-by-tdf/tkts-live/"
+     ]
+    ]
+   },
+   "valoraciones": null,
+   "combina": [
+    6,
+    33,
+    34,
+    35,
+    36,
+    37
+   ],
+   "excluye": [],
+   "excluye_nota": "",
+   "ubicacion": {
+    "nombre": "TKTS Times Square",
+    "direccion": "Broadway & W 47th St, New York, NY 10036",
+    "lat": 40.75909,
+    "lng": -73.98499
+   },
+   "fotos": null,
+   "fuentes": [
+    "tdf.org (límite, cargo, horarios 1–3 ene, 29/12/2026)",
+    "Horarios desde el 4 ene: estimación prudente con la guía seenewyork.nyc, sin confirmar"
    ]
   }
  ]
