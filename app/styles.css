@@ -346,3 +346,7 @@ nav.tabs.six button { font-size: 10px; letter-spacing: -.01em; }
 .bcard .acts { gap: 4px; }
 .bcard .acts .btn { min-width: 0; padding: 7px 3px; font-size: 12.5px; gap: 3px; white-space: nowrap; }
 .bcard .acts .btn svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+/* Aviso de la taquilla TKTS en las paradas de los planes */
+.tkts{margin-top:6px;padding:6px 9px;border-left:3px solid var(--accent);border-radius:6px;background:color-mix(in srgb,var(--accent) 12%,transparent);font-size:13px;line-height:1.35;cursor:pointer}
+.tkts b{display:block}

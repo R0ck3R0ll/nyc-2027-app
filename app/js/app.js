@@ -442,6 +442,24 @@
       .map(function (b) { return C.ficha(b.n).ubicacion; });
     return C.mapsRuta(pts.length ? pts : [C.TRIP.hotel]);
   }
+  /* Aviso de la taquilla TKTS de una parada de un plan. Se busca en planes.js al pintar, así sale también
+     en los planes que ya estaban cargados. Si el bloque no guarda de qué plan viene, debe coincidir su nota. */
+  function tktsDe(b) {
+    if (b.type === 'fixed' || b.status === 'done') return '';
+    var r = '';
+    (window.PLANES || []).forEach(function (p) {
+      if (r || p.dia !== b.day || (b.origen && b.origen !== p.id)) return;
+      p.paradas.forEach(function (s) {
+        if (r || !s.tkts) return;
+        var igual = s.n != null ? b.n === s.n || (b.origen && b.n != null && (b.alt || []).indexOf(s.n) >= 0) : b.n == null && b.title === s.titulo;
+        if (igual && (b.origen || (b.note || '') === (s.nota || ''))) r = s.tkts;
+      });
+    });
+    return r;
+  }
+  function tktsNota(txt) {
+    return txt ? '<div class="tkts" data-ficha="96" data-stop><b>Aquí puedes pasar por la taquilla TKTS</b>' + esc(txt) + '</div>' : '';
+  }
   function blockCard(b, warns) {
     var f = b.n != null ? C.ficha(b.n) : null;
     var s = C.blockStart(b), e = C.blockEnd(b);
@@ -456,6 +474,7 @@
       (f && thumb(f) ? '<img class="th" loading="lazy" src="' + thumb(f) + '" alt="">' : '') +
       '<div class="bi"><div class="bt">' + esc(C.blockTitle(b)) + '</div><div class="bm">' + whoChip(b.who) + meta.join(' · ') + '</div>';
     if (b.note) html += '<div class="small muted" style="margin-top:3px">' + esc(b.note) + '</div>';
+    html += tktsNota(tktsDe(b));
     if (b.booking && b.booking.ok && b.booking.info) html += '<div class="small" style="margin-top:3px;color:var(--book)">' + esc(b.booking.info) + '</div>';
     var shown = warns.filter(function (w) { return w.nivel !== 'info' || !w.reserva || !(b.booking && b.booking.ok); });
     if (shown.length) html += '<div class="warns">' + shown.map(function (w) { return '<div class="warn w-' + w.nivel + '">' + esc(w.txt) + '</div>'; }).join('') + '</div>';
@@ -618,7 +637,7 @@
     return '<ul class="stops">' + g.stops.map(function (s) {
       var f = s.n != null ? C.ficha(s.n) : null;
       return '<li><span class="st">' + C.fmt(s.start) + '</span><span class="sn">' + (f ? bullet(f) + '<a href="#" data-ficha="' + f.num + '">' + esc(f.nombre) + '</a>' + (C.isImp(f, myFam()) ? ' <span class="badge I">I</span>' : '') : '<b>' + esc(s.titulo) + '</b>') +
-        '<small>' + (s.nota ? esc(s.nota) + ' · ' : '') + C.durTxt(s.dur) + (s.tr && s.tr.min ? ' · ' + modeTxt(s.tr) : '') + (s.sustituye ? ' · en lugar de ' + esc(C.ficha(s.sustituye).nombre) : '') + '</small></span></li>';
+        '<small>' + (s.nota ? esc(s.nota) + ' · ' : '') + C.durTxt(s.dur) + (s.tr && s.tr.min ? ' · ' + modeTxt(s.tr) : '') + (s.sustituye ? ' · en lugar de ' + esc(C.ficha(s.sustituye).nombre) : '') + '</small>' + tktsNota(s.tkts) + '</span></li>';
     }).join('') + '</ul>' +
       (g.dropped.length ? '<div class="dropped">Sin: ' + g.dropped.map(function (x) { return esc(C.ficha(x.n).nombre) + ' (' + esc(x.why) + ')'; }).join(' · ') + '</div>' : '');
   }

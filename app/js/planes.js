@@ -12,6 +12,8 @@
           y después, en el programa, para sustituir la parada
      nota texto breve para la parada
      pronto true: respeta t aunque sea antes de las 9:00 (TRIP.sugMin)
+     tkts aviso «aquí puedes pasar por la taquilla» (ficha 96): sale en la propuesta y también en los
+          bloques ya cargados en el programa (no se guarda en el bloque; ver tktsDe en app.js)
      libre bloque sin ficha (con titulo); su nota pasa al bloque del programa
    Criterios y planes redactados: claude/Planes_conjuntos_NYC.md (proyecto). */
 window.PLANES_TIPOS = [
@@ -29,7 +31,8 @@ window.PLANES = [
       { n: 73, t: '09:00', d: 75, alt: [67], nota: 'Desayuno con espectáculo' },
       { n: 7, t: '10:30', nota: 'Antes de que se llene la plaza' },
       { n: 81, t: '11:55', d: 75, alt: [56, 89] },
-      { n: 65, t: '13:20', d: 40, alt: [64, 74], nota: 'Comida' },
+      { n: 65, t: '13:20', d: 40, alt: [64, 74], nota: 'Comida',
+        tkts: 'Al salir de comer, hacia las 14:00: queda de camino a Central Park, subiendo por Broadway hasta la 47. Abre de 11:00 a 20:00. Para esta noche (choca con el final del plan) o para la matiné del domingo.' },
       { n: 23, t: '14:15', d: 150, nota: 'Entrada por Columbus Circle; salida por Grand Army Plaza (5th Ave). Anochece ~16:40' },
       { n: 57, t: '17:05', d: 40, nota: '5th Ave con la 57, junto a Bergdorf' },
       { n: 27, t: '17:50', d: 75, nota: 'De Bergdorf (calle 58) hacia el sur hasta Saks; Trump Tower queda en el recorrido' },
@@ -49,7 +52,8 @@ window.PLANES = [
       { libre: 'comida', t: '13:15', d: 20, titulo: 'Perrito al vuelo', nota: 'Dónde comprar el perrito: carritos de la 5th y la 6th Ave (los clásicos de Sabrett; preguntar el precio antes, cerca de sitios turísticos piden $13–15). The Halal Guys, 6th Ave con la 53, a una manzana del MoMA: el carrito más famoso (pollo con arroz y salsa blanca). Grand Central, planta inferior (Dining Concourse): Shake Shack y Frankie\'s Dogs on the Go. Gray\'s Papaya (Broadway con la 72) queda fuera de la ruta.' },
       { n: 8, t: '13:35', d: 90, nota: 'Biblioteca el domingo de 13:00 a 17:00, y Grand Central' },
       { libre: 'paseo', t: '15:15', d: 135, titulo: 'Mercadillo de Bryant Park', nota: 'Último día (10:00–20:00); anochece ~16:40 y se ve iluminado. 6th Ave con la 42, detrás de la Biblioteca. El patinaje va el jueves 7' },
-      { n: 6, t: '17:45', d: 90, nota: 'De noche, con todas las pantallas' },
+      { n: 6, t: '17:45', d: 90, nota: 'De noche, con todas las pantallas',
+        tkts: 'Está en la misma plaza, bajo la escalinata roja. Abre hasta las 20:00. Solo para funciones del domingo por la noche, que son pocas: ninguna de las obras de las fichas. Para la matiné del domingo, mejor comprar el sábado.' },
       { n: 74, t: '19:30', d: 50, alt: [79, 73], nota: 'Cena' }
     ]
   },
@@ -93,7 +97,8 @@ window.PLANES = [
     paradas: [
       { n: 70, t: '09:00', d: 50, nota: 'Desayuno en la cafetería (127 Orchard St). Salida del hotel hacia las 8:25 (metro F hasta Delancey St–Essex St). Sin reserva' },
       { n: 11, t: '10:10', d: 135, nota: 'De Manhattan a Brooklyn (metro J de Essex St a Chambers St); foto en Washington St y Brooklyn Bridge Park' },
-      { n: 91, t: '13:00', d: 20, nota: 'Comida al vuelo (metro 2/3 de Clark St a 72 St; el puesto está a la salida)' },
+      { n: 91, t: '13:00', d: 20, nota: 'Comida al vuelo (metro 2/3 de Clark St a 72 St; el puesto está a la salida)',
+        tkts: 'Antes de comer, hacia las 12:45: el metro 2/3 para en Times Sq–42 St, a 5 min a pie. La parada retrasa el plan una media hora. Para esta noche (sustituiría al teleférico y la cena). Horario de este día sin publicar: mirarlo en la web.' },
       { n: 68, t: '13:25', d: 15, nota: 'Galleta de postre, a dos manzanas' },
       { n: 18, t: '13:50', d: 210, nota: 'Entrada con fecha, por el Gilder Center (Columbus Ave). Cierra a las 17:30' },
       { n: 16, t: '17:45', d: 90, nota: 'De noche: metro hasta Roosevelt Island, paseo por la orilla oeste y vuelta en teleférico a la calle 59 (tarifa de metro, OMNY)' },
@@ -154,7 +159,8 @@ window.PLANES = [
     id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid, Edge y Memorial del 11-S', zona: 'Hell\'s Kitchen · Hudson Yards · World Trade Center · Bowery',
     resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer, el Memorial del 11-S de noche y cena en Bao Noodle House.',
     paradas: [
-      { n: 21, t: '14:30', d: 110, nota: 'Última entrada a las 16:00' },
+      { n: 21, t: '14:30', d: 110, nota: 'Última entrada a las 16:00',
+        tkts: 'Antes del Intrepid, hacia las 14:20: queda de camino, tanto desde Koreatown como desde el metro de la calle 50. Llegaríais al museo hacia las 15:15 y la visita se quedaría en algo más de una hora. Para esta noche (sustituiría al Memorial y la cena). Horario de este día sin publicar: mirarlo en la web.' },
       { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44' },
       { n: 12, t: '18:30', d: 30, nota: 'Solo el Memorial exterior, de noche e iluminado: gratis y sin reserva (abre hasta las 20:00). Metro E de 34 St–Penn Station a World Trade Center' },
       { n: 72, t: '19:30', nota: 'Cena (metro J de Fulton St a Bowery, 3 paradas)' }
@@ -170,7 +176,8 @@ window.PLANES = [
       { n: 17, t: '10:15', d: 165, nota: 'Entrada con fecha. Bus M1–M4 por Madison Ave hasta la calle 82, o a pie por Central Park (unos 25 min)' },
       { n: 95, t: '13:30', d: 60, nota: 'Comida soul food (reservar para 7). Desde The Met: metro 4/5/6 de 86 St a 125 St y 10 min a pie hasta Lenox Ave' },
       { n: 52, t: '14:40', d: 50, nota: 'Calle 125: el Apollo Theater y el ambiente de la avenida' },
-      { libre: 'paseo', t: '15:55', d: 45, titulo: 'Compras por la 5th Avenue', nota: 'Metro B/D de 125 St a 47–50 Sts–Rockefeller Center (unos 15 min). De la calle 49 a la 57 por la 5th Ave; el hotel queda a 15 min a pie' }
+      { libre: 'paseo', t: '15:55', d: 45, titulo: 'Compras por la 5th Avenue', nota: 'Metro B/D de 125 St a 47–50 Sts–Rockefeller Center (unos 15 min). De la calle 49 a la 57 por la 5th Ave; el hotel queda a 15 min a pie',
+        tkts: 'De vuelta al hotel, hacia las 16:45: queda de camino. Solo para quien se queda esta noche en Nueva York. Horario de este día sin publicar (los jueves podría cerrar): mirarlo en la web.' }
     ]
   },
   {
@@ -183,7 +190,8 @@ window.PLANES = [
       { n: 86, t: '12:45', d: 45, nota: '31st St con la 6th Ave, al lado de Macy\'s' },
       { n: 64, t: '13:50', nota: 'Comida al vuelo: carrito halal de la calle 45 con la 6th Ave (metro B/D/F/M a 42 St–Bryant Park)' },
       { n: 29, t: '14:20', d: 70, alt: [22], nota: 'Patinaje: reservar turno hacia las 14:20 (se entra al hielo unos 20 min después; ~50 min de pista). A unos 5 min a pie de Kwik Meal' },
-      { n: 55, t: '15:45', d: 45, nota: 'Por Times Square de día; el hotel queda a 7 min a pie' }
+      { n: 55, t: '15:45', d: 45, nota: 'Por Times Square de día; el hotel queda a 7 min a pie',
+        tkts: 'A una manzana, antes o después de M&M\'s. Solo para quien se queda esta noche en Nueva York. Horario de este día sin publicar (los jueves podría cerrar): mirarlo en la web.' }
     ]
   }
 ];
