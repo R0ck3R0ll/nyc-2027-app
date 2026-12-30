@@ -736,7 +736,7 @@
     var fam = myFam();
     var html = header('Sugerencias', 'Planes solo para tu familia');
     html += '<main>' + sugTabs('familia') + dayChips(day, 'data-day');
-    var planes = (window.PLANES || []).filter(function (p) { return p.dia === day && p.fam === fam; });
+    var planes = (window.PLANES || []).filter(function (p) { return p.dia === day && planDeFam(p, fam); });
     var existing = C.lineBlocks(ST.blocks(), day, fam).filter(function (b) { return b.type !== 'fixed'; });
     html += '<p class="small muted" style="margin:6px 0 4px">' + d.largo + (existing.length ? ' · se respetan los ' + existing.length + ' bloques ya programados' : '') + '</p>';
     var gens = planes.map(function (p) {
@@ -766,6 +766,8 @@
   /* ---------- ENLACE entre un plan común y uno de familia ---------- */
   // Si el día tiene un plan común de media jornada y, en la otra media, un plan de una
   // familia (la mía o la otra), devuelve el aviso para enlazarlos y dónde va en el programa.
+  // fam: 'A' o 'B' (una familia) o 'AB' (plan de familia que puede cargar cualquiera de las dos)
+  function planDeFam(p, f) { return !!p.fam && (p.fam === f || p.fam === 'AB'); }
   function planPorId(id) { return (window.PLANES || []).filter(function (p) { return p.id === id; })[0]; }
   function enlaceDia(day, fam) {
     var bl = ST.blocks().filter(function (b) { return b.day === day && b.status !== 'skip' && b.origen; });
@@ -775,7 +777,7 @@
       return out;
     }
     var other = ST.otherFam();
-    function deFam(f) { return cargados(function (b, p) { return p.fam === f && b.who === f; }); }
+    function deFam(f) { return cargados(function (b, p) { return planDeFam(p, f) && b.who === f; }); }
     var comunes = cargados(function (b, p) { return !p.fam && p.tipo !== 'completo' && C.covers(b.who, fam); });
     var com = null, mio = null, suyo = null;
     comunes.forEach(function (c) {

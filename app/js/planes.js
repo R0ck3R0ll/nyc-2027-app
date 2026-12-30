@@ -3,8 +3,9 @@
    aprobado por las dos familias (17/12/2026); si cambia algo, se modifica ese plan.
    Día 6: plan completo común (P6), mañana y tarde comunes (M6, T6) y mañana y tarde
    de cada familia (fam: 'A' o 'B'; salen en la pestaña «Planes de familia»).
-   Día 7: dos planes comunes (P7-A y P7-B) que terminan hacia las 17:00 en el hotel
-   (la familia A sale al aeropuerto a las 18:00; el check-out se hace al salir por la mañana).
+   Día 7: P7-B, único plan común, y P7-A como plan de familia para cualquiera de las dos
+   (fam: 'AB'); los dos terminan hacia las 17:00 en el hotel (la familia A sale al aeropuerto
+   a las 18:00; el check-out se hace al salir por la mañana).
    Las paradas tienen el mismo formato que las sugerencias (sugerencias.js):
      n    número de ficha            t  hora más temprana de inicio
      d    duración (si no, la de la ficha)
@@ -169,7 +170,7 @@ window.PLANES = [
 
   /* ---------- Día 7 · jueves 7 de enero ---------- */
   {
-    id: 'P7-A', dia: 7, tipo: 'completo', titulo: 'The Met, Harlem y la 5th Avenue', zona: 'Central Park South · Upper East Side · Harlem · 5th Ave',
+    id: 'P7-A', fam: 'AB', dia: 7, tipo: 'completo', titulo: 'The Met, Harlem y la 5th Avenue', zona: 'Central Park South · Upper East Side · Harlem · 5th Ave',
     resumen: 'Desayuno en Sarabeth\'s junto a Central Park, The Met por la mañana, comida soul food en Sylvia\'s, paseo por la calle 125 de Harlem y últimas compras en la 5th Avenue. Vuelta al hotel hacia las 17:00.',
     paradas: [
       { n: 93, t: '09:00', d: 50, nota: 'Desayuno frente a Central Park (a 15 min a pie del hotel): tortitas de limón y ricotta, French toast o huevos. Reservar para 7' },
