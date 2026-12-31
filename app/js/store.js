@@ -116,11 +116,11 @@
     return '«' + C().blockTitle(b) + '» el ' + (d ? d.corto : '') + ' a las ' + b.start;
   }
   // who: a quién afecta · blocks: bloques implicados (se resaltan) · ghost: bloque quitado (se muestra tachado)
-  function notify(who, txt, blocks, ghost) {
+  function notify(who, txt, blocks, ghost, day) {
     if (!S.me) return;
     blocks = (blocks || []).filter(Boolean);
     var first = blocks[0] || ghost || null;
-    var n = { id: uid('n'), at: Date.now(), by: S.me.name, byFam: S.me.fam, who: who, txt: txt, day: first ? first.day : null,
+    var n = { id: uid('n'), at: Date.now(), by: S.me.name, byFam: S.me.fam, who: who, txt: txt, day: first ? first.day : day || null,
       blockId: blocks[0] ? blocks[0].id : null, blockIds: blocks.map(function (b) { return b.id; }) };
     if (ghost) n.ghost = { day: ghost.day, start: ghost.start, title: C().blockTitle(ghost), n: ghost.n != null ? ghost.n : null };
     S.notifs.unshift(n);
@@ -206,6 +206,33 @@
         STORE._del(orig.id);
         notify(orig.who, 'ha quitado ' + desc(orig) + scopeTxt(orig.who), [], orig);
       }
+      emit();
+    },
+    // Lo que quita «Vaciar el día»: las paradas que afectan a mi familia, menos lo fijo, lo hecho y lo ya reservado
+    vaciables: function (day) {
+      return STORE.blocks().filter(function (b) {
+        return b.day === day && C().covers(b.who, S.me.fam) && b.type !== 'fixed' && b.status !== 'done' && b.status !== 'skip' && !(b.booking && b.booking.ok);
+      });
+    },
+    // Quita de golpe las paradas de un día, con un solo aviso. Devuelve los originales, para poder deshacer
+    clearDay: function (day, scope) {
+      var list = STORE.vaciables(day), other = STORE.otherFam(), kept = [];
+      if (!list.length) return list;
+      var comunes = list.some(function (b) { return b.who === 'all'; }), solo = comunes && scope === 'mine';
+      list.forEach(function (b) {
+        if (b.who === 'all' && solo) kept.push(STORE._put(Object.assign({}, b, { who: other })));
+        else STORE._del(b.id);
+      });
+      notify(comunes ? 'all' : S.me.fam, 'ha vaciado el programa del ' + C().TRIP.dias[day - 1].corto + ' (' + list.length + (list.length === 1 ? ' parada' : ' paradas') + ')' +
+        (solo ? ' solo para su familia' : scopeTxt(comunes ? 'all' : S.me.fam)), kept, null, day);
+      emit();
+      return list;
+    },
+    restoreDay: function (day, list) {
+      if (!list.length) return;
+      list.forEach(function (b) { STORE._put(b); });
+      var who = list.some(function (b) { return b.who === 'all'; }) ? 'all' : S.me.fam;
+      notify(who, 'ha recuperado el programa del ' + C().TRIP.dias[day - 1].corto + scopeTxt(who), list, null, day);
       emit();
     },
 

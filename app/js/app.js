@@ -46,10 +46,16 @@
   function modeIcon(m) { return m === 'metro' ? I.train : m === 'bus' ? I.bus : I.walk; }
   function modeTxt(tr) { return '≈' + tr.min + ' min ' + (tr.modo === 'metro' ? 'en metro' : tr.modo === 'bus' ? 'en bus' : 'a pie'); }
   var toastT;
-  function toast(msg) {
+  function toast(msg, accion, fn) {
     var t = $('#toast');
     t.textContent = msg; t.classList.remove('hidden');
-    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('hidden'); }, 2600);
+    if (accion) {
+      var bt = document.createElement('button');
+      bt.className = 'tact'; bt.textContent = accion;
+      bt.onclick = function () { t.classList.add('hidden'); fn(); };
+      t.appendChild(bt);
+    }
+    clearTimeout(toastT); toastT = setTimeout(function () { t.classList.add('hidden'); }, accion ? 10000 : 2600);
   }
   function myFam() { return S.me ? S.me.fam : 'A'; }
   function whoChip(who) { return who && who !== 'all' ? '<span class="who ' + (who === myFam() ? 'A' : 'B') + '">' + esc(ST.famName(who)) + '</span>' : ''; }
@@ -389,7 +395,7 @@
     html += '<main>' + storageCard() + dayChips(day, 'data-day');
     html += '<div class="dayhead"><div><h2>' + d.largo + '</h2><div class="meta">' +
       (r.first != null ? C.fmt(r.first) + '–' + C.fmt(r.last) + ' · ' + C.durTxt(r.activo) + ' de actividad · ' + C.durTxt(r.traslados) + ' de traslados' : 'Día vacío') +
-      '</div></div></div>';
+      '</div></div>' + (ST.vaciables(day).length ? '<button class="btn ghost small" data-act="vaciar">Vaciar el día</button>' : '') + '</div>';
     if (r.carga) {
       var pct = Math.min(100, r.carga / (14 * 60) * 100);
       var col = r.nivel === 'ligero' ? 'var(--ok)' : r.nivel === 'completo' ? 'var(--accent)' : 'var(--err)';
@@ -431,6 +437,19 @@
     html += '</main>';
     $('#app').innerHTML = html;
     $('#showOther').onchange = function (e) { ST.setUi({ showOther: e.target.checked }); };
+  }
+  // Quita de una vez todas las paradas del día, para poder cargar otro plan
+  function vaciarDia(day) {
+    var list = ST.vaciables(day), corto = DIAS[day - 1].corto;
+    if (!list.length) return;
+    var quedan = C.lineBlocks(ST.blocks(), day, myFam()).length - list.length;
+    function hacer(sc) {
+      var prev = ST.clearDay(day, sc);
+      toast(corto + ' vaciado: ' + prev.length + (prev.length === 1 ? ' parada' : ' paradas'), 'Deshacer', function () { ST.restoreDay(day, prev); toast('Programa recuperado'); });
+    }
+    if (list.some(function (b) { return b.who === 'all'; }))
+      askScope('Se quitan ' + (list.length === 1 ? '1 parada' : list.length + ' paradas') + ' del ' + corto + '.' + (quedan > 0 ? ' Se queda lo fijo, lo ya hecho y lo reservado.' : ''), hacer, { titulo: 'Vaciar el día' });
+    else hacer('all');
   }
   function ghostCard(n) {
     var g = n.ghost;
@@ -1600,6 +1619,7 @@
       window.scrollTo(0, 0);
       return;
     }
+    if (t.closest('[data-act="vaciar"]')) { vaciarDia(curDay()); return; }
     if ((x = t.closest('[data-act="libre"]'))) { newFreeBlock(curDay()); return; }
   });
 
