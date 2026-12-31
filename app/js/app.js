@@ -429,7 +429,7 @@
         if (enl && b.id === enl.despues) html += enl.html;
         if (mine) prevMine = b;
       });
-      html += '</div>';
+      html += '</div>' + finalDia(day, list);
       html += '<div class="toolbar"><button class="btn ghost" data-go="banco">' + I.plus + ' Añadir lugar</button><button class="btn ghost" data-act="libre">' + I.plus + ' Bloque libre</button>' +
         '<a class="btn maps" target="_blank" rel="noopener" href="' + rutaDia(day) + '">' + I.route + ' Ruta del día</a></div>';
       html += '<div class="toolbar"><button class="btn ghost" data-go="sug">' + I.spark + ' Sugerencias para este día</button></div>';
@@ -493,6 +493,15 @@
   }
   function opcNota(o) {
     return o ? '<div class="tkts" data-ficha="' + o.n + '" data-stop><b>Opcional: ' + esc(C.ficha(o.n).nombre) + '</b>' + esc(o.txt) + '</div>' : '';
+  }
+  // Nota al final del día de un plan
+  function finalNota(p) {
+    return p && p.final ? '<div class="tkts" style="cursor:default"><b>' + esc(p.final.titulo) + '</b>' + esc(p.final.txt) + '</div>' : '';
+  }
+  function finalDia(day, list) {
+    return (window.PLANES || []).filter(function (p) {
+      return p.dia === day && p.final && list.some(function (b) { return b.origen === p.id; });
+    }).map(finalNota).join('');
   }
   function blockCard(b, warns) {
     var f = b.n != null ? C.ficha(b.n) : null;
@@ -729,7 +738,7 @@
   }
   function planCard(p, g, tipo, extra, btn, ocup) {
     return '<div class="card scard"><div class="kicker">' + esc(tipo ? tipo.nombre : '') + extra + '</div><h3>' + esc(p.titulo) + '</h3><div class="sz">' + esc(p.zona) + (!ocup && g.stops.length ? ' · ' + C.fmt(g.start) + '–' + C.fmt(g.end) : '') + '</div><p class="sr">' + esc(p.resumen) + '</p>' +
-      (ocup ? '<p class="small muted" style="margin:8px 0 0">' + esc(ocup) + '</p>' : stopsHtml(g) + (g.stops.length ? '<div style="margin-top:12px">' + btn + '</div>' : '')) + '</div>';
+      (ocup ? '<p class="small muted" style="margin:8px 0 0">' + esc(ocup) + '</p>' : stopsHtml(g) + (g.stops.length ? finalNota(p) : '') + (g.stops.length ? '<div style="margin-top:12px">' + btn + '</div>' : '')) + '</div>';
   }
   function renderPlanes() {
     var day = curDay();

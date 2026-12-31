@@ -16,6 +16,7 @@
      tkts aviso «aquí puedes pasar por la taquilla» (ficha 96): sale en la propuesta y también en los
           bloques ya cargados en el programa (no se guarda en el bloque; ver tktsDe en app.js)
      opc  parada opcional junto a esta { n: ficha, txt }: se avisa como tkts, no ocupa tiempo ni se carga
+     (en el plan) final  nota al final del día { titulo, txt }: sale en la propuesta y en el programa si el plan está cargado
      libre bloque sin ficha (con titulo); su nota pasa al bloque del programa
    Criterios y planes redactados: claude/Planes_conjuntos_NYC.md (proyecto). */
 window.PLANES_TIPOS = [
@@ -80,6 +81,7 @@ window.PLANES = [
   {
     id: 'P5', dia: 5, tipo: 'completo', titulo: 'Estatua, Wall Street y luces del West Side', zona: 'Downtown · Hudson Yards · Meatpacking · West Village',
     resumen: 'Bagels junto al ferry, la Estatua y Ellis Island, Wall Street al anochecer, Century 21, las luces de Hudson Yards, la High Line de noche, Meatpacking y cena libre, sin restaurante fijado.',
+    final: { titulo: 'Si no llegáis a la High Line', txt: 'Cierra a las 20:00, pero no pasa nada si os retrasáis: solo se pierde el paseo elevado. Desde Hudson Yards se baja a pie por la 10th Ave, casi paralela, y en unos 20–25 min se llega a Meatpacking. Si estáis cansados, la línea 7 va directa de 34 St–Hudson Yards a Times Square, cerca del hotel. La cena es libre, así que no hay prisa.' },
     paradas: [
       { n: 90, t: '08:45', d: 30, pronto: true, nota: 'Desayuno rápido junto al ferry, mejor para llevar (pocas mesas). Salida del hotel hacia las 8:10 (metro 2/3 hasta Wall St)' },
       { n: 9, t: '09:30', d: 390, nota: 'Control de seguridad a las 9:30 en Castle Clinton (Battery Park), con acceso al pedestal; conviene llegar con antelación. Comida en la cafetería de Ellis Island. Vuelta en el ferry de Ellis de las 15:50' },
