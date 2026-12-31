@@ -460,6 +460,21 @@
   function tktsNota(txt) {
     return txt ? '<div class="tkts" data-ficha="96" data-stop><b>Aquí puedes pasar por la taquilla TKTS</b>' + esc(txt) + '</div>' : '';
   }
+  /* Parada opcional junto a un bloque de un plan: igual que el aviso de TKTS, se busca en planes.js al pintar. */
+  function opcDe(b) {
+    if (b.type === 'fixed' || b.status === 'done' || b.n == null) return null;
+    var r = null;
+    (window.PLANES || []).forEach(function (p) {
+      if (r || p.dia !== b.day || (b.origen && b.origen !== p.id)) return;
+      p.paradas.forEach(function (s) {
+        if (!r && s.opc && s.n === b.n && (b.origen || (b.note || '') === (s.nota || ''))) r = s.opc;
+      });
+    });
+    return r;
+  }
+  function opcNota(o) {
+    return o ? '<div class="tkts" data-ficha="' + o.n + '" data-stop><b>Opcional: ' + esc(C.ficha(o.n).nombre) + '</b>' + esc(o.txt) + '</div>' : '';
+  }
   function blockCard(b, warns) {
     var f = b.n != null ? C.ficha(b.n) : null;
     var s = C.blockStart(b), e = C.blockEnd(b);
@@ -474,7 +489,7 @@
       (f && thumb(f) ? '<img class="th" loading="lazy" src="' + thumb(f) + '" alt="">' : '') +
       '<div class="bi"><div class="bt">' + esc(C.blockTitle(b)) + '</div><div class="bm">' + whoChip(b.who) + meta.join(' · ') + '</div>';
     if (b.note) html += '<div class="small muted" style="margin-top:3px">' + esc(b.note) + '</div>';
-    html += tktsNota(tktsDe(b));
+    html += tktsNota(tktsDe(b)) + opcNota(opcDe(b));
     if (b.booking && b.booking.ok && b.booking.info) html += '<div class="small" style="margin-top:3px;color:var(--book)">' + esc(b.booking.info) + '</div>';
     var shown = warns.filter(function (w) { return w.nivel !== 'info' || !w.reserva || !(b.booking && b.booking.ok); });
     if (shown.length) html += '<div class="warns">' + shown.map(function (w) { return '<div class="warn w-' + w.nivel + '">' + esc(w.txt) + '</div>'; }).join('') + '</div>';
@@ -637,7 +652,7 @@
     return '<ul class="stops">' + g.stops.map(function (s) {
       var f = s.n != null ? C.ficha(s.n) : null;
       return '<li><span class="st">' + C.fmt(s.start) + '</span><span class="sn">' + (f ? bullet(f) + '<a href="#" data-ficha="' + f.num + '">' + esc(f.nombre) + '</a>' + (C.isImp(f, myFam()) ? ' <span class="badge I">I</span>' : '') : '<b>' + esc(s.titulo) + '</b>') +
-        '<small>' + (s.nota ? esc(s.nota) + ' · ' : '') + C.durTxt(s.dur) + (s.tr && s.tr.min ? ' · ' + modeTxt(s.tr) : '') + (s.sustituye ? ' · en lugar de ' + esc(C.ficha(s.sustituye).nombre) : '') + '</small>' + tktsNota(s.tkts) + '</span></li>';
+        '<small>' + (s.nota ? esc(s.nota) + ' · ' : '') + C.durTxt(s.dur) + (s.tr && s.tr.min ? ' · ' + modeTxt(s.tr) : '') + (s.sustituye ? ' · en lugar de ' + esc(C.ficha(s.sustituye).nombre) : '') + '</small>' + tktsNota(s.tkts) + opcNota(s.opc) + '</span></li>';
     }).join('') + '</ul>' +
       (g.dropped.length ? '<div class="dropped">Sin: ' + g.dropped.map(function (x) { return esc(C.ficha(x.n).nombre) + ' (' + esc(x.why) + ')'; }).join(' · ') + '</div>' : '');
   }

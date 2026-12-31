@@ -15,6 +15,7 @@
      pronto true: respeta t aunque sea antes de las 9:00 (TRIP.sugMin)
      tkts aviso «aquí puedes pasar por la taquilla» (ficha 96): sale en la propuesta y también en los
           bloques ya cargados en el programa (no se guarda en el bloque; ver tktsDe en app.js)
+     opc  parada opcional junto a esta { n: ficha, txt }: se avisa como tkts, no ocupa tiempo ni se carga
      libre bloque sin ficha (con titulo); su nota pasa al bloque del programa
    Criterios y planes redactados: claude/Planes_conjuntos_NYC.md (proyecto). */
 window.PLANES_TIPOS = [
@@ -31,7 +32,8 @@ window.PLANES = [
     paradas: [
       { n: 73, t: '09:00', d: 75, alt: [67], nota: 'Desayuno con espectáculo' },
       { n: 7, t: '10:30', nota: 'Antes de que se llene la plaza' },
-      { n: 81, t: '11:55', d: 75, alt: [56, 89] },
+      { n: 81, t: '11:55', d: 75, alt: [56, 89],
+        opc: { n: 86, txt: 'Después de Target, de 12:45 a 13:15: a unos 5 min a pie (31st St con la 6th Ave), marcas con descuento. Para que quepa, salir de Target hacia las 12:40; la comida pasa a las 13:30.' } },
       { n: 65, t: '13:20', d: 40, alt: [64, 74], nota: 'Comida',
         tkts: 'Al salir de comer, hacia las 14:00: queda de camino a Central Park, subiendo por Broadway hasta la 47. Abre de 11:00 a 20:00. Para esta noche (choca con el final del plan) o para la matiné del domingo.' },
       { n: 23, t: '14:15', d: 150, nota: 'Entrada por Columbus Circle; salida por Grand Army Plaza (5th Ave). Anochece ~16:40' },
@@ -77,17 +79,17 @@ window.PLANES = [
   /* ---------- Día 5 · martes 5 de enero ---------- */
   {
     id: 'P5', dia: 5, tipo: 'completo', titulo: 'Estatua, Wall Street y luces del West Side', zona: 'Downtown · Hudson Yards · Meatpacking · West Village',
-    resumen: 'Bagels junto al ferry, la Estatua y Ellis Island, Wall Street al anochecer, las luces de Hudson Yards, la High Line de noche, Meatpacking y cena en el West Village.',
+    resumen: 'Bagels junto al ferry, la Estatua y Ellis Island, Wall Street al anochecer, Century 21, las luces de Hudson Yards, la High Line de noche, Meatpacking y cena libre, sin restaurante fijado.',
     paradas: [
       { n: 90, t: '08:45', d: 30, pronto: true, nota: 'Desayuno rápido junto al ferry, mejor para llevar (pocas mesas). Salida del hotel hacia las 8:10 (metro 2/3 hasta Wall St)' },
       { n: 9, t: '09:30', d: 390, nota: 'Control de seguridad a las 9:30 en Castle Clinton (Battery Park), con acceso al pedestal; conviene llegar con antelación. Comida en la cafetería de Ellis Island. Vuelta en el ferry de Ellis de las 15:50' },
       { libre: 'foto', t: '16:05', d: 10, titulo: 'Foto con el Toro (Bowling Green)', nota: 'De camino del ferry a Wall Street' },
-      { n: 13, t: '16:15', d: 45, nota: 'Ya al anochecer' },
-      { n: 31, t: '17:25', d: 40, nota: 'El Vessel se ilumina cada 30 min desde las 16:00' },
-      { n: 15, t: '18:10', d: 25, nota: 'Hacia el sur, de noche (abre hasta las 20:00); entrar por la calle 30 y bajar en Gansevoort St, ya en Meatpacking' },
-      { n: 32, t: '18:50', d: 30 },
-      { libre: 'paseo', t: '19:20', d: 40, titulo: 'A pie por el West Village hasta John\'s', nota: 'Por Bleecker St (ficha «Greenwich Village y West Village»)' },
-      { n: 71, t: '20:00', d: 60, nota: 'Cena (no reserva)' }
+      { n: 13, t: '16:15', d: 35, nota: 'Ya al anochecer; terminar en el Oculus' },
+      { n: 85, t: '17:05', d: 75, nota: 'A unos minutos a pie del Oculus (22 Cortlandt St); abre hasta las 21:00. Si el ferry de vuelta se retrasa, acortar Hudson Yards o la High Line, no la tienda' },
+      { n: 31, t: '18:45', d: 30, nota: 'El Vessel se ilumina cada 30 min desde las 16:00: pase de las 19:00' },
+      { n: 15, t: '19:20', d: 30, nota: 'Hacia el sur, de noche; cierra a las 20:00, no llegar más tarde de las 19:30; entrar por la calle 30 y bajar en Gansevoort St, ya en Meatpacking' },
+      { n: 32, t: '20:05', d: 25 },
+      { libre: 'comida', t: '20:30', d: 45, titulo: 'Cena libre', nota: 'Sin restaurante fijado: un bocadillo o algo de camino, a decidir sobre la marcha. Si apetece sentarse, John\'s of Bleecker Street queda a unos 25–35 min a pie por el West Village (hasta las 22:00, no reserva)' }
     ]
   },
 
