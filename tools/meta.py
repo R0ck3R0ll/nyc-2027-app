@@ -187,4 +187,5 @@ META = {
     96: dict(dur=45,  h={1: "11:00-20:00", 2: "11:00-20:00", 3: "11:00-20:00", 4: "15:00-20:00",
                          5: "15:00-20:00", 6: "11:00-20:00", 7: "11:00-20:00"},
              notas={d: "Horario de este día aún sin publicar: confirmarlo en la web de TKTS" for d in (4, 5, 6, 7)}),
+    97: dict(dur=20,  h="00:00-24:00", luz=True),
 }

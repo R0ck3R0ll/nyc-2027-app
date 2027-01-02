@@ -48,17 +48,17 @@ window.PLANES = [
 
   /* ---------- Día 3 · domingo 3 de enero ---------- */
   {
-    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, calle 42 y mercadillo de Bryant Park', zona: 'Midtown · calle 42 · Times Square',
-    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el último día del mercadillo de Bryant Park, ya iluminado, y Times Square de noche.',
+    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, Grand Central, Ghostbusters y el Village', zona: 'Midtown · calle 42 · Tribeca · Greenwich Village',
+    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el parque de bomberos de Ghostbusters con luz de día y el Village al anochecer.',
     paradas: [
       { n: 67, t: '09:00', d: 60, alt: [73], nota: 'Desayuno abundante, casi brunch' },
       { n: 19, t: '10:30', d: 165, nota: 'Abre a las 10:30' },
       { libre: 'comida', t: '13:15', d: 20, titulo: 'Perrito al vuelo', nota: 'Dónde comprar el perrito: carritos de la 5th y la 6th Ave (los clásicos de Sabrett; preguntar el precio antes, cerca de sitios turísticos piden $13–15). The Halal Guys, 6th Ave con la 53, a una manzana del MoMA: el carrito más famoso (pollo con arroz y salsa blanca). Grand Central, planta inferior (Dining Concourse): Shake Shack y Frankie\'s Dogs on the Go. Gray\'s Papaya (Broadway con la 72) queda fuera de la ruta.' },
       { n: 8, t: '13:35', d: 90, nota: 'Biblioteca el domingo de 13:00 a 17:00, y Grand Central' },
-      { libre: 'paseo', t: '15:15', d: 135, titulo: 'Mercadillo de Bryant Park', nota: 'Último día (10:00–20:00); anochece ~16:40 y se ve iluminado. 6th Ave con la 42, detrás de la Biblioteca. El patinaje va el jueves 7' },
-      { n: 6, t: '17:45', d: 90, nota: 'De noche, con todas las pantallas',
-        tkts: 'Está en la misma plaza, bajo la escalinata roja. Abre hasta las 20:00. Solo para funciones del domingo por la noche, que son pocas: ninguna de las obras de las fichas. Para la matiné del domingo, mejor comprar el sábado.' },
-      { n: 74, t: '19:30', d: 50, alt: [79, 73], nota: 'Cena' }
+      { n: 97, t: '15:40', d: 20, nota: 'Solo la fachada, aún con luz (anochece ~16:40). Metro 6 de Grand Central a Canal St y unos 10 min a pie' },
+      { n: 49, t: '16:20', d: 120, nota: 'Metro 1 de Franklin St (al lado del parque de bomberos) a Christopher St, 3 paradas. Edificio de Friends, Bleecker St y el arco de Washington Square iluminado',
+        opc: { n: 71, txt: 'Si preferís cenar en el Village en vez de volver a Junior\'s: pizza de horno de carbón en Bleecker St. No reserva y suele haber cola.' } },
+      { n: 74, t: '19:15', d: 50, alt: [79, 73], nota: 'Cena. Vuelta en metro hasta Times Sq–42 St' }
     ]
   },
 

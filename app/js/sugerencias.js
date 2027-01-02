@@ -14,21 +14,20 @@ window.SUGERENCIAS = [
       intenso: [
         { n: 67, t: '09:00', nota: 'Desayuno: bagel' },
         { n: 8, t: '09:45', alt: [3] },
-        { n: 29, t: '11:15' },
+        { n: 29, t: '11:15', nota: 'Pista de patinaje (reservar turno)' },
         { n: 64, t: '12:45', alt: [65], nota: 'Comida rápida' },
         { n: 19, t: '13:30', alt: [44, 54] },
         { n: 1, t: '16:00', alt: [3], nota: 'Atardecer hacia las 16:40' },
         { n: 25, t: '17:30' },
         { n: 26, t: '18:05' },
         { n: 27, t: '18:25' },
-        { n: 79, t: '20:00', alt: [75, 74], nota: 'Cena' },
-        { n: 6, t: '21:45' }
+        { n: 79, t: '20:00', alt: [75, 74], nota: 'Cena' }
       ],
       equilibrado: [
         { n: 73, t: '09:00', alt: [67], nota: 'Desayuno con espectáculo' },
         { n: 7, t: '10:30' },
         { n: 54, t: '11:45', alt: [57] },
-        { n: 29, t: '13:00', alt: [8] },
+        { n: 29, t: '13:00', nota: 'Pista de patinaje (reservar turno)', alt: [8] },
         { n: 64, t: '14:15', alt: [65], nota: 'Comida rápida' },
         { n: 1, t: '15:45', alt: [3], nota: 'Atardecer hacia las 16:40' },
         { n: 25, t: '17:15' },
@@ -85,8 +84,7 @@ window.SUGERENCIAS = [
         { n: 18, t: '12:30', alt: [17], nota: 'Comer en el food court del museo' },
         { n: 24, t: '16:00', alt: [57] },
         { n: 27, t: '17:45' },
-        { n: 75, t: '19:15', alt: [79], nota: 'Cena' },
-        { n: 6, t: '21:30' }
+        { n: 75, t: '19:15', alt: [79], nota: 'Cena' }
       ],
       equilibrado: [
         { n: 73, t: '09:00', alt: [67], nota: 'Desayuno con espectáculo' },
@@ -184,8 +182,7 @@ window.SUGERENCIAS = [
         { n: 66, t: '12:40', nota: 'Comida: porción cuadrada' },
         { n: 50, t: '13:15' },
         { n: 60, t: '15:15' },
-        { n: 69, t: '15:50', nota: 'Merienda-cena, sin la cola de mediodía' },
-        { n: 6, t: '19:30', nota: 'Times Square de noche' }
+        { n: 69, t: '15:50', nota: 'Merienda-cena, sin la cola de mediodía' }
       ],
       relajado: [
         { n: 48, t: '11:00' },
@@ -236,8 +233,7 @@ window.SUGERENCIAS = [
         { n: 78, t: '12:15', nota: 'Comida con vistas a los puentes' },
         { n: 62, t: '14:00' },
         { n: 53, t: '16:00', d: 120, nota: 'Domino Park al atardecer (16:40)' },
-        { n: 69, t: '19:00', alt: [72], nota: 'Cena' },
-        { n: 6, t: '21:00' }
+        { n: 69, t: '19:00', alt: [72], nota: 'Cena' }
       ],
       equilibrado: [
         { n: 11, t: '10:00' },
@@ -271,13 +267,13 @@ window.SUGERENCIAS = [
       equilibrado: [
         { n: 45, t: '10:00' },
         { n: 8, t: '12:00', nota: 'Comer en el food court de Grand Central' },
-        { n: 29, t: '14:00' },
+        { n: 29, t: '14:00', nota: 'Pista de patinaje (reservar turno)' },
         { n: 3, t: '15:45', alt: [2], nota: 'Atardecer hacia las 16:40' },
         { n: 79, t: '19:30', alt: [74], nota: 'Cena' }
       ],
       relajado: [
         { n: 8, t: '10:30' },
-        { n: 29, t: '12:15', d: 60 },
+        { n: 29, t: '12:15', nota: 'Pista de patinaje (reservar turno)', d: 60 },
         { n: 64, t: '13:20', alt: [65], nota: 'Comida rápida' },
         { libre: 'descanso', t: '13:45', d: 120, titulo: 'Descanso en el hotel' },
         { n: 3, t: '16:00', alt: [2] },
@@ -322,8 +318,7 @@ window.SUGERENCIAS = [
     niveles: {
       intenso: [
         { n: 63, t: '10:15', d: 420, nota: 'Bus desde Port Authority hacia las 8:45' },
-        { n: 79, t: '19:30', alt: [74], nota: 'Cena' },
-        { n: 6, t: '21:15' }
+        { n: 79, t: '19:30', alt: [74], nota: 'Cena' }
       ],
       equilibrado: [
         { n: 63, t: '10:30', d: 360, nota: 'Bus desde Port Authority hacia las 9:00' },
@@ -372,14 +367,13 @@ window.SUGERENCIAS = [
         { n: 67, t: '09:00', alt: [73], nota: 'Desayuno' },
         { n: 23, t: '09:40', d: 90 },
         { n: 74, t: '12:45', alt: [79], nota: 'Comida' },
-        { n: 55, t: '14:00', alt: [54] },
-        { n: 6, t: '15:00' }
+        { n: 55, t: '14:00', alt: [54] }
       ],
       relajado: [
         { n: 73, t: '09:30', alt: [67], nota: 'Desayuno con espectáculo' },
-        { n: 29, t: '12:30', d: 60, alt: [7] },
+        { n: 29, t: '12:30', nota: 'Pista de patinaje (reservar turno)', d: 60, alt: [7] },
         { n: 64, t: '13:45', alt: [65], nota: 'Comida rápida' },
-        { n: 55, t: '14:30', alt: [6] }
+        { n: 55, t: '14:30' }
       ]
     }
   }
