@@ -48,15 +48,16 @@ window.PLANES = [
 
   /* ---------- Día 3 · domingo 3 de enero ---------- */
   {
-    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, Grand Central, Ghostbusters y el Village', zona: 'Midtown · calle 42 · Tribeca · Greenwich Village',
-    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el parque de bomberos de Ghostbusters con luz de día y el Village al anochecer.',
+    id: 'P3', dia: 3, tipo: 'completo', titulo: 'MoMA, Grand Central, Memorial del 11-S, Ghostbusters y el Village', zona: 'Midtown · calle 42 · World Trade Center · Tribeca · Greenwich Village',
+    resumen: 'Brunch, el MoMA sin prisas, perrito al vuelo, la Biblioteca y Grand Central, el Memorial del 11-S y el parque de bomberos de Ghostbusters con luz de día, y el Village al anochecer.',
     paradas: [
       { n: 67, t: '09:00', d: 60, alt: [73], nota: 'Desayuno abundante, casi brunch' },
       { n: 19, t: '10:30', d: 165, nota: 'Abre a las 10:30' },
       { libre: 'comida', t: '13:15', d: 20, titulo: 'Perrito al vuelo', nota: 'Dónde comprar el perrito: carritos de la 5th y la 6th Ave (los clásicos de Sabrett; preguntar el precio antes, cerca de sitios turísticos piden $13–15). The Halal Guys, 6th Ave con la 53, a una manzana del MoMA: el carrito más famoso (pollo con arroz y salsa blanca). Grand Central, planta inferior (Dining Concourse): Shake Shack y Frankie\'s Dogs on the Go. Gray\'s Papaya (Broadway con la 72) queda fuera de la ruta.' },
       { n: 8, t: '13:35', d: 90, nota: 'Biblioteca el domingo de 13:00 a 17:00, y Grand Central' },
-      { n: 97, t: '15:40', d: 20, nota: 'Solo la fachada, aún con luz (anochece ~16:40). Metro 6 de Grand Central a Canal St y unos 10 min a pie' },
-      { n: 49, t: '16:20', d: 120, nota: 'Metro 1 de Franklin St (al lado del parque de bomberos) a Christopher St, 3 paradas. Edificio de Friends, Bleecker St y el arco de Washington Square iluminado',
+      { n: 12, t: '15:35', d: 30, nota: 'Solo el Memorial exterior (las dos piscinas): gratis y sin reserva. Metro 4/5 de Grand Central a Fulton St y unos 5 min a pie' },
+      { n: 97, t: '16:20', d: 15, nota: 'Solo la fachada, con la última luz (anochece ~16:40). Unos 15 min a pie desde el Memorial, o metro 1 de WTC Cortlandt a Franklin St (2 paradas)' },
+      { n: 49, t: '16:55', d: 100, nota: 'Metro 1 de Franklin St (al lado del parque de bomberos) a Christopher St, 3 paradas. Edificio de Friends, Bleecker St y el arco de Washington Square iluminado',
         opc: { n: 71, txt: 'Si preferís cenar en el Village en vez de volver a Junior\'s: pizza de horno de carbón en Bleecker St. No reserva y suele haber cola.' } },
       { n: 74, t: '19:15', d: 50, alt: [79, 73], nota: 'Cena. Vuelta en metro hasta Times Sq–42 St' }
     ]
@@ -132,12 +133,11 @@ window.PLANES = [
   },
   {
     id: 'M6-A', fam: 'A', dia: 6, tipo: 'manana', titulo: 'DUMBO y el puente hacia Manhattan', zona: 'Lower East Side · DUMBO · World Trade Center · Bowery',
-    resumen: 'Desayuno en Russ & Daughters, DUMBO y el puente de Brooklyn hacia Manhattan con el skyline de frente, el Memorial del 11-S, Century 21 y comida en Bao Noodle House.',
+    resumen: 'Desayuno en Russ & Daughters, DUMBO y el puente de Brooklyn hacia Manhattan con el skyline de frente, Century 21 y comida en Bao Noodle House.',
     paradas: [
       { n: 70, t: '09:00', d: 50, nota: 'Desayuno en la cafetería (127 Orchard St)' },
       { n: 11, t: '10:10', d: 105, nota: 'Metro F de Delancey St a York St (2 paradas): DUMBO primero y el puente hacia Manhattan con el skyline de frente' },
-      { n: 12, t: '12:10', d: 30, nota: 'Solo el Memorial exterior (las dos piscinas): gratis y sin reserva. A unos 15 min a pie del final del puente' },
-      { n: 85, t: '12:45', d: 45, nota: 'Enfrente del Memorial, en Cortlandt St' },
+      { n: 85, t: '12:10', d: 75, nota: '22 Cortlandt St, a unos 15 min a pie del final del puente' },
       { n: 72, t: '13:45', nota: 'Comida (metro J de Fulton St a Bowery, 3 paradas)' }
     ]
   },
@@ -161,14 +161,13 @@ window.PLANES = [
     ]
   },
   {
-    id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid, Edge y Memorial del 11-S', zona: 'Hell\'s Kitchen · Hudson Yards · World Trade Center · Bowery',
-    resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer, el Memorial del 11-S de noche y cena en Bao Noodle House.',
+    id: 'T6-B', fam: 'B', dia: 6, tipo: 'tarde', titulo: 'Intrepid y Edge', zona: 'Hell\'s Kitchen · Hudson Yards · Bowery',
+    resumen: 'El portaaviones Intrepid con el transbordador espacial, el mirador Edge al atardecer y cena en Bao Noodle House.',
     paradas: [
       { n: 21, t: '14:30', d: 110, nota: 'Última entrada a las 16:00',
-        tkts: 'Antes del Intrepid, hacia las 14:20: queda de camino, tanto desde Koreatown como desde el metro de la calle 50. Llegaríais al museo hacia las 15:15 y la visita se quedaría en algo más de una hora. Para esta noche (sustituiría al Memorial y la cena). Horario de este día sin publicar: mirarlo en la web.' },
+        tkts: 'Antes del Intrepid, hacia las 14:20: queda de camino, tanto desde Koreatown como desde el metro de la calle 50. Llegaríais al museo hacia las 15:15 y la visita se quedaría en algo más de una hora. Para esta noche (sustituiría a la cena). Horario de este día sin publicar: mirarlo en la web.' },
       { n: 4, t: '16:40', d: 80, nota: 'Atardecer a las 16:44' },
-      { n: 12, t: '18:30', d: 30, nota: 'Solo el Memorial exterior, de noche e iluminado: gratis y sin reserva (abre hasta las 20:00). Metro E de 34 St–Penn Station a World Trade Center' },
-      { n: 72, t: '19:30', nota: 'Cena (metro J de Fulton St a Bowery, 3 paradas)' }
+      { n: 72, t: '18:45', nota: 'Cena, en Bowery (Chinatown)' }
     ]
   },
 
